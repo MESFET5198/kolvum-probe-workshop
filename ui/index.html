@@ -495,6 +495,19 @@ function __evalModuleText(codeText, argNames, returnExpr) {
       i++;
       continue;
     }
+    if (ch === "/" && src[i + 1] === "/") {
+      const nl = src.indexOf("\n", i + 2);
+      if (nl < 0) break;
+      out += "\n";
+      i = nl + 1;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const ec = src.indexOf("*/", i + 2);
+      out += " ";
+      i = ec >= 0 ? ec + 2 : src.length;
+      continue;
+    }
     if (ch === "'" || ch === '"' || ch === "`") {
       quote = ch; out += ch; i++; continue;
     }
@@ -549,6 +562,8 @@ function __evalModuleText(codeText, argNames, returnExpr) {
             while (k < src.length) {
               const c = src[k];
               if (q) { if (e) e = false; else if (c === "\\") e = true; else if (c === q) q = ""; k++; continue; }
+              if (c === "/" && src[k + 1] === "/") { const nl = src.indexOf("\n", k + 2); k = nl >= 0 ? nl + 1 : src.length; continue; }
+              if (c === "/" && src[k + 1] === "*") { const ec = src.indexOf("*/", k + 2); k = ec >= 0 ? ec + 2 : src.length; continue; }
               if (c === "'" || c === '"' || c === "`") { q = c; k++; continue; }
               if (c === "(" || c === "[" || c === "{") { depth++; need = false; k++; continue; }
               if (c === ")" || c === "]" || c === "}") { depth = Math.max(0, depth - 1); k++; continue; }
