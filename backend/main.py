@@ -1,0 +1,275 @@
+from __future__ import annotations
+
+import base64
+import json
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from typing import Any
+import zlib
+
+from lumina_workshop_backend import Backend, TaskContext, TaskFailure
+
+backend = Backend()
+
+
+def _normalize_base_url(raw: object) -> str:
+    text = str(raw or "").strip().rstrip("/")
+    if not text:
+        raise TaskFailure("invalid-host", "Probe address is required.")
+    if "://" not in text:
+        text = "http://" + text
+    parsed = urllib.parse.urlsplit(text)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise TaskFailure("invalid-host", "Probe address must be a valid HTTP host or IP.")
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+_ALLOWED_CORE_PATHS = frozenset({"/fit.js", "/reconstruction.js", "/reconstruction.json"})
+
+
+def _normalize_path(raw: object) -> str:
+    path = str(raw or "/api/status").strip()
+    if any(ch.isspace() for ch in path):
+        raise TaskFailure("invalid-path", "Probe paths must be URL-encoded.")
+    if not (path.startswith("/api/") or path in _ALLOWED_CORE_PATHS):
+        raise TaskFailure("invalid-path", "Only /api/* and probe measurement core paths are allowed.")
+    return path
+
+
+def _respond(task: TaskContext, status_code: int, raw_resp: bytes) -> None:
+    text = raw_resp.decode("utf-8", errors="replace")
+    parsed_body: Any
+    try:
+        parsed_body = json.loads(text)
+    except json.JSONDecodeError:
+        parsed_body = text
+    payload = json.dumps({"status": status_code, "body": parsed_body}, ensure_ascii=False).encode("utf-8")
+    task.write_output("response", "response.json", "application/json", payload)
+
+
+# ---------- USB (serial) transport: the probe's USB bridge (docs/protocol.md) ----------
+ESPRESSIF_VID = 0x303A
+_usb_lock = threading.Lock()
+_usb_port: Any = None
+_usb_name = ""
+_usb_seq = 0
+
+
+def _usb_close() -> None:
+    global _usb_port, _usb_name
+    try:
+        if _usb_port is not None:
+            _usb_port.close()
+    except Exception:
+        pass
+    _usb_port, _usb_name = None, ""
+
+
+def _usb_open(name: str) -> Any:
+    global _usb_port, _usb_name
+    if _usb_port is not None and _usb_name == name and _usb_port.is_open:
+        return _usb_port
+    _usb_close()
+    try:
+        import serial  # pyserial, locked in pylock.toml
+    except ImportError as exc:
+        raise TaskFailure("usb-unsupported", "pyserial is not installed in the module environment.") from exc
+    port = serial.Serial()
+    port.port = name
+    port.baudrate = 115200
+    port.timeout = 0.2
+    port.write_timeout = 5
+    # DTR / RTS low before opening: on the ESP32-S3 USB port a DTR/RTS change can reset the chip.
+    port.dtr = False
+    port.rts = False
+    try:
+        port.open()
+    except Exception as exc:
+        raise TaskFailure(
+            "usb-busy",
+            f"Cannot open {name}: {exc}. Close other programs using the port (serial monitor, flasher) and retry.",
+        ) from exc
+    port.reset_input_buffer()
+    _usb_port, _usb_name = port, name
+    return port
+
+
+def _usb_exchange(port: Any, req_id: int, method: str, path: str, data: bytes, timeout: float) -> tuple[int, bytes]:
+    port.write(f"api {req_id} {method} {path} {len(data)}\n".encode("ascii") + data)
+    port.flush()
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        line = port.readline()
+        if not line.startswith(b'{"type":"api"'):
+            continue
+        try:
+            head = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if head.get("id") != req_id:
+            continue
+        want = int(head.get("len", 0))
+        body = bytearray()
+        while len(body) < want and time.monotonic() < deadline:
+            chunk = port.read(want - len(body))
+            if chunk:
+                body.extend(chunk)
+        if len(body) < want:
+            raise TimeoutError
+        port.read(1)  # trailing newline
+        if (zlib.crc32(bytes(body)) & 0xFFFFFFFF) != int(head.get("crc32", 0)):
+            raise ValueError("crc")
+        return int(head.get("status", 0)), bytes(body)
+    raise TimeoutError
+
+
+@backend.operation("probe.ports")
+def probe_ports(task: TaskContext) -> None:
+    try:
+        from serial.tools import list_ports
+    except ImportError as exc:
+        raise TaskFailure("usb-unsupported", "pyserial is not installed in the module environment.") from exc
+    ports = []
+    for p in list_ports.comports():
+        ports.append({"device": p.device, "description": p.description or "", "espressif": p.vid == ESPRESSIF_VID})
+    ports.sort(key=lambda x: (not x["espressif"], x["device"]))
+    _respond(task, 200, json.dumps({"ports": ports}).encode("utf-8"))
+
+
+@backend.operation("probe.usb")
+def probe_usb(task: TaskContext) -> None:
+    global _usb_seq
+    name = str(task.params.get("port") or "").strip()
+    if not name:
+        raise TaskFailure("invalid-port", "Choose the probe's USB port.")
+    method = str(task.params.get("method") or "GET").upper()
+    if method not in ("GET", "POST", "DELETE"):
+        raise TaskFailure("invalid-method", "HTTP method must be GET, POST, or DELETE.")
+    path = _normalize_path(task.params.get("path"))
+    body = task.params.get("body")
+    data = b"" if body is None else (body.encode("utf-8") if isinstance(body, str) else json.dumps(body, ensure_ascii=False).encode("utf-8"))
+    timeout = max(2.0, min(120.0, float(task.params.get("timeout") or 60.0)))
+    task.progress(0, 1, f"USB {method} {path}")
+    with _usb_lock:
+        # One retry: the first request after opening can meet a probe that is still booting, and a log line from
+        # the Wi-Fi task can corrupt a frame (CRC). A POST is retried only when the probe never answered.
+        for attempt in range(2):
+            port = _usb_open(name)
+            _usb_seq += 1
+            try:
+                status, raw = _usb_exchange(port, _usb_seq, method, path, data, timeout if attempt == 0 else 10.0)
+                break
+            except ValueError as exc:
+                if method != "GET" or attempt:
+                    raise TaskFailure("usb-corrupt", "The probe's USB answer was damaged; retry.") from exc
+            except TimeoutError as exc:
+                if attempt:
+                    raise TaskFailure("probe-timeout", f"No answer from the probe on {name} ({path}).") from exc
+                time.sleep(1.5)
+            except Exception as exc:  # serial errors: unplugged, port taken
+                _usb_close()
+                if attempt:
+                    raise TaskFailure("usb-error", f"USB error on {name}: {exc}") from exc
+                time.sleep(1.0)
+    _respond(task, status, raw)
+    task.progress(1, 1, "done")
+
+
+@backend.operation("probe.http")
+def probe_http(task: TaskContext) -> None:
+    base_url = _normalize_base_url(task.params.get("host"))
+    method = str(task.params.get("method") or "GET").upper()
+    if method not in ("GET", "POST", "DELETE"):
+        raise TaskFailure("invalid-method", "HTTP method must be GET, POST, or DELETE.")
+    path = _normalize_path(task.params.get("path"))
+    url = base_url + path
+    body = task.params.get("body")
+    timeout = float(task.params.get("timeout") or 30.0)
+    timeout = max(2.0, min(60.0, timeout))
+
+    data: bytes | None = None
+    headers = {"Accept": "application/json"}
+    if body is not None:
+        if isinstance(body, str):
+            data = body.encode("utf-8")
+        else:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+
+    task.progress(0, 1, f"{method} {path}")
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    status_code = 200
+    raw_resp = b""
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status_code = getattr(resp, "status", 200)
+            raw_resp = resp.read()
+    except urllib.error.HTTPError as exc:
+        status_code = exc.code
+        raw_resp = exc.read()
+    except urllib.error.URLError as exc:
+        raise TaskFailure("probe-unreachable", f"Cannot reach probe at {base_url}: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise TaskFailure("probe-timeout", f"Probe request timed out ({path}).") from exc
+
+    _respond(task, status_code, raw_resp)
+    task.progress(1, 1, "done")
+
+
+@backend.operation("probe.ota")
+def probe_ota(task: TaskContext) -> None:
+    base_url = _normalize_base_url(task.params.get("host"))
+    raw_b64 = str(task.params.get("firmware_b64") or "").strip()
+    if not raw_b64:
+        raise TaskFailure("invalid-firmware", "Firmware binary is empty.")
+    try:
+        fw_bytes = base64.b64decode(raw_b64, validate=True)
+    except Exception as exc:
+        raise TaskFailure("invalid-firmware", f"Invalid firmware encoding: {exc}") from exc
+    if not fw_bytes:
+        raise TaskFailure("invalid-firmware", "Firmware binary is empty.")
+
+    filename = str(task.params.get("filename") or "firmware.bin").replace('"', "").replace("\r", "").replace("\n", "")
+    if not filename:
+        filename = "firmware.bin"
+    boundary = "----KolvumOta" + uuid.uuid4().hex
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="firmware"; filename="{filename}"\r\n'
+        f"Content-Type: application/octet-stream\r\n\r\n"
+    ).encode("utf-8") + fw_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+    task.progress(0, 1, f"OTA {filename} ({len(fw_bytes)} B)")
+    req = urllib.request.Request(
+        base_url + "/api/ota",
+        data=body,
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    status_code = 200
+    raw_resp = b""
+    try:
+        with urllib.request.urlopen(req, timeout=60.0) as resp:
+            status_code = getattr(resp, "status", 200)
+            raw_resp = resp.read()
+    except urllib.error.HTTPError as exc:
+        status_code = exc.code
+        raw_resp = exc.read()
+    except urllib.error.URLError as exc:
+        raise TaskFailure("probe-unreachable", f"Cannot reach probe at {base_url}: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise TaskFailure("probe-timeout", "OTA upload timed out.") from exc
+
+    _respond(task, status_code, raw_resp)
+    task.progress(1, 1, "done")
+
+
+if __name__ == "__main__":
+    backend.serve()

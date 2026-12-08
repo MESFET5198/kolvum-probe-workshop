@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 2,
+  "id": "kolvum.probe",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "Kolvum 探头联动",
+    "en-US": "Kolvum Probe"
+  },
+  "description": {
+    "zh-CN": "连接 Kolvum S1 耗材光学探头，执行校白、梯度条测量、E/k 拟合，并一键导入 Lumina 耗材库。",
+    "en-US": "Connect to a Kolvum S1 optical probe, calibrate, measure strips, fit E/k, and import directly into Lumina."
+  },
+  "publisher": "Kolvum",
+  "workshopApi": {
+    "min": "1.2.0",
+    "maxExclusive": "2.0.0"
+  },
+  "luminaVersion": {
+    "min": "2.0.0"
+  },
+  "entrypoints": {
+    "ui": "ui/index.html"
+  },
+  "permissions": [
+    {
+      "name": "material.import",
+      "reason": "将探头测量拟合后的 Stage-A 耗材归档直接导入 Lumina 耗材库 / Import Stage-A filament archives into Lumina"
+    }
+  ],
+  "backend": {
+    "entry": "backend/main.py",
+    "python": "3.12",
+    "lock": "backend/pylock.toml",
+    "platforms": [
+      "windows-x86_64",
+      "linux-x86_64",
+      "macos-arm64"
+    ],
+    "capabilities": [
+      {
+        "name": "network",
+        "reason": "通过局域网 HTTP 与 Kolvum S1 探头通信 / Communicate with the Kolvum S1 probe over LAN HTTP"
+      },
+      {
+        "name": "external-files",
+        "reason": "打开探头的 USB 串口（通过 USB 配网和测量）/ Open the probe's USB serial port (Wi-Fi setup and measuring over USB)"
+      }
+    ],
+    "idleTimeoutSeconds": 300
+  }
+}

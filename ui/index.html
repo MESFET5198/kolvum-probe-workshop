@@ -1,0 +1,1647 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kolvum</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3CclipPath id='kc2'%3E%3Crect x='33.3' y='12' width='60.3' height='76'/%3E%3C/clipPath%3E%3Crect x='19.8' y='12' width='13.7' height='76' fill='%23121417'/%3E%3Cg clip-path='url(%23kc2)'%3E%3Cline x1='9.6' y1='81.4' x2='79.9' y2='-6.1' stroke='%233D5AFE' stroke-width='8.2'/%3E%3Cline x1='18.4' y1='88.5' x2='88.7' y2='0.9' stroke='%23FF4D3D' stroke-width='8.2'/%3E%3Cline x1='51.5' y1='38.3' x2='78.4' y2='100.4' stroke='%23121417' stroke-width='13.7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--ink:#121417;--paper:#F4F5F7;--card:#FFFFFF;--line:#DADDE2;--line2:#E8EAED;--mute:#555B66;--text2:#3B4048;--blue:#3D5AFE;--blue2:#2A44E0;--blueBg:#EEF1FF;--teal:#00B3A4;--okFg:#00695F;--okBg:#E6F7F5;--warnFg:#5C3B00;--warnBg:#FFF8E6;--warnLine:#F2C46B;--badFg:#A3221B;--badBg:#FDECEA;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue2)}a:hover{color:var(--ink)}
+h1,h2,h3{margin:0;letter-spacing:-.01em;line-height:1.2}
+h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button:hover{border-color:#B8BDC6}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.primary:hover{background:var(--blue2)}
+button.big{height:48px;padding:0 22px;font-size:15px;border-radius:10px}
+button.link{border:0;background:none;color:var(--blue2);padding:0;height:auto;font-weight:600}
+input,select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 32px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header .wrap{padding:12px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:19px;letter-spacing:-.02em}
+.brand b{font-weight:700}.brand span span{font-weight:500}
+nav{display:flex;gap:4px}
+nav a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500}
+nav a.on{background:var(--ink);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--paper);color:var(--text2);white-space:nowrap}
+.chip.ok{background:var(--okBg);color:var(--okFg)}.chip.warn{background:var(--warnBg);color:var(--warnFg)}.chip.bad{background:var(--badBg);color:var(--badFg)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.card.dark{background:var(--ink);border-color:var(--ink);color:#F4F5F7}
+.card.dark .muted{color:#A9AFB9}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.main{flex:999 1 640px;min-width:0}.side{flex:1 1 320px;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px;align-items:start}
+.muted{color:var(--mute)}.small{font-size:13px}.mono{font-family:var(--mono)}
+.ok{color:var(--okFg)}.warn{color:var(--warnFg)}.bad{color:var(--badFg)}
+.badge{display:inline-block;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:600;background:var(--paper);color:var(--text2)}
+.badge.ok{background:var(--okBg);color:var(--okFg)}.badge.warn{background:#FFF4D6;color:#7A4E00}.badge.fail,.badge.bad{background:var(--badBg);color:var(--badFg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid var(--warnLine);background:var(--warnBg);color:var(--warnFg)}
+.note.bad{border-color:#F0A8A2;background:var(--badBg);color:var(--badFg)}
+.note.info{border-color:#C7D0FF;background:var(--blueBg);color:#1D2B7A}
+.sw{display:inline-block;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);flex:none}
+.sw.unreliable{background:repeating-linear-gradient(135deg,#B8BDC6 0 6px,#E8EAED 6px 12px)!important}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;text-align:left;padding:8px 8px}
+td{padding:10px 8px;border-top:1px solid var(--line2);vertical-align:middle}
+.scroll{overflow-x:auto}
+tr.click{cursor:pointer}tr.click:hover td{background:#FAFAFB}
+dl.kv{margin:0;display:grid;grid-template-columns:150px 1fr;gap:8px 12px}dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}.seg button{border:0;border-radius:0;height:38px;min-width:84px}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.steps li{padding:10px 12px;border-radius:10px;background:#fff;color:var(--mute);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.steps li span{font-size:12px;font-family:var(--mono)}.steps li b{font-weight:600}
+.steps li.done{background:var(--ink);color:#F4F5F7;border-color:var(--ink)}.steps li.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+.strip{display:grid;grid-template-columns:repeat(var(--n,9),minmax(56px,1fr));border:2px solid var(--ink);border-radius:10px;overflow:hidden;min-width:560px}
+.patch{height:118px;border:0;border-right:1px solid rgba(18,20,23,.15);border-radius:0;padding:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:#F7F7F8;text-align:left}
+.patch:last-child{border-right:0}
+.patch .pid{font-family:var(--mono);font-size:13px;font-weight:500;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.85);color:var(--ink)}
+.patch .tag{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.9);color:var(--okFg)}
+.patch .tag.check{background:#FFE7A8;color:var(--warnFg)}.patch .tag.next{background:var(--blue);color:#fff}.patch .tag.remeasure{background:var(--badFg);color:#fff}
+.patch.target{box-shadow:inset 0 0 0 3px var(--blue)}
+.patch.empty{background:repeating-linear-gradient(135deg,#FAFAFB 0 8px,#F1F2F4 8px 16px)}
+.instr{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--blueBg);border-radius:12px;padding:18px 22px}
+.instr .big-id{width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none}
+.instr .what{font-size:18px;font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:110px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bars i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.bars span{font-size:11px;color:var(--mute);font-family:var(--mono)}
+.met{background:var(--paper);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.met .k{font-size:12px;color:var(--mute)}.met .v{font-family:var(--mono);font-size:16px;font-weight:500}
+.metgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wnet{width:100%;height:auto;min-height:48px;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:#fff;text-align:left;padding:0 16px}
+.wnet.sel{background:var(--blueBg);font-weight:600}
+.wlist{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:300px;overflow-y:auto}
+.hide{display:none!important}
+#kv-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--paper);color:var(--ink);transition:opacity .2s ease}
+#kv-loader svg{width:min(360px,70vw);height:auto}
+#kv-loader.fade{opacity:0;pointer-events:none}
+@media (max-width:720px){.wrap{padding:16px}header .wrap{padding:10px 16px}.chips{margin-left:0}.steps{grid-template-columns:repeat(5,minmax(0,1fr))}.steps li b{display:none}h1{font-size:22px}dl.kv{grid-template-columns:110px 1fr}.grid3{grid-template-columns:1fr}}
+</style></head><body>
+<div id="kv-loader"><svg xmlns="http://www.w3.org/2000/svg" class="kv kv-busy" viewBox="0 -26 354.2 116" width="354.2" height="116" role="img" aria-label="Kolvum"><style>.kv *{transform-box:view-box} .kv-ring{opacity:0;transform-origin:96.2px 49.2px;animation:kvR 1.7s cubic-bezier(.3,.7,.3,1) both,kvOut .2s 1.7s both} @keyframes kvR{0%{transform:translate(80.9px,-10.2px) rotate(300deg) scale(.1)}35%,62%{transform:translate(80.9px,-10.2px) rotate(0) scale(1.183)}100%{transform:none}} @keyframes kvOut{0%{opacity:1}100%{opacity:0}} .kv-beam{opacity:0;stroke-dasharray:173;animation:kvBeam .3s .55s ease-out both,kvOut .25s 1.1s both} @keyframes kvBeam{0%{stroke-dashoffset:173}100%{stroke-dashoffset:0}} .kv-arm{transform-origin:23.2px 48.8px;animation:kvArm 1.7s cubic-bezier(.4,0,.2,1) both} @keyframes kvArm{0%,50%{transform:translate(176.4px,-37.9px) scale(0)}65%{transform:translate(176.4px,-37.9px) scale(1)}100%{transform:none}} .kv-stem{transform-origin:10.6px 4.0px;animation:kvStem .4s 1.3s cubic-bezier(.3,.7,.3,1) both} @keyframes kvStem{0%{transform:scaleY(0)}100%{transform:none}} .kv-leg{transform-origin:39.8px 28.2px;animation:kvLeg .3s 1.55s cubic-bezier(.3,.7,.3,1) both} @keyframes kvLeg{0%{transform:scale(0)}100%{transform:none}} .kv-o{animation:kvIn .2s 1.7s both} @keyframes kvIn{0%{opacity:0}100%{opacity:1}} .kv-l{animation:kvLet .3s both} .kv-l1{animation-delay:1.8s}.kv-l2{animation-delay:1.9s}.kv-l3{animation-delay:2s}.kv-l4{animation-delay:2.1s} @keyframes kvLet{0%{opacity:0;transform:translateX(-6px)}100%{opacity:1;transform:none}} .kv-busy .kv-bar{animation:kvPulse 1.4s 2.4s ease-in-out infinite alternate} .kv-b1{animation-delay:2.55s!important}.kv-b2{animation-delay:2.7s!important}.kv-b3{animation-delay:2.85s!important} @keyframes kvPulse{0%{opacity:1}100%{opacity:.3}} @media (prefers-reduced-motion:reduce){.kv *{animation:none!important}}</style><line class="kv-beam" x1="-30" y1="39" x2="143.1" y2="39" stroke="currentColor" stroke-opacity=".45" stroke-width="3"/><g class="kv-ring"><path d="M94.3 36.7A12.6 12.6 0 0 0 94.3 61.7M94.3 26.4A22.9 22.9 0 0 0 94.3 72" fill="none" stroke="currentColor" stroke-width="6.6"/><path d="M98.1 36.7A12.6 12.6 0 0 1 98.1 61.7" fill="none" stroke="#3D5AFE" stroke-width="6.6"/><path d="M98.1 26.4A22.9 22.9 0 0 1 98.1 72" fill="none" stroke="#FF4D3D" stroke-width="6.6"/><circle cx="96.2" cy="49.2" r="4.5" fill="currentColor"/></g><clipPath id="kv-clip"><rect x="23" y="4" width="55.6" height="70"/></clipPath><g class="kv-arm"><g clip-path="url(#kv-clip)"><line class="kv-bar kv-b0" x1="-0.6" y1="66.5" x2="64.1" y2="-14.1" stroke="#3D5AFE" stroke-width="2.9"/><line class="kv-bar kv-b1" x1="3.3" y1="69.6" x2="68" y2="-11" stroke="#00B3A4" stroke-width="2.9"/><line class="kv-bar kv-b2" x1="7.2" y1="72.8" x2="71.9" y2="-7.9" stroke="#FFB300" stroke-width="2.9"/><line class="kv-bar kv-b3" x1="11.1" y1="75.9" x2="75.8" y2="-4.7" stroke="#FF4D3D" stroke-width="2.9"/></g></g><rect class="kv-stem" x="10.6" y="4" width="12.6" height="70" fill="currentColor"/><g clip-path="url(#kv-clip)"><line class="kv-leg" x1="39.8" y1="28.2" x2="64.5" y2="85.5" stroke="currentColor" stroke-width="12.6"/></g><path class="kv-o" d="M96.2 75.4Q88.8 75.4 82.9 72.4Q77 69.4 73.6 63.7Q70.2 58 70.2 50V48.4Q70.2 40.4 73.6 34.7Q77 29 82.9 26Q88.8 23 96.2 23Q103.6 23 109.5 26Q115.4 29 118.8 34.7Q122.2 40.4 122.2 48.4V50Q122.2 58 118.8 63.7Q115.4 69.4 109.5 72.4Q103.6 75.4 96.2 75.4ZM96.2 64.2Q102 64.2 105.8 60.5Q109.6 56.7 109.6 49.7V48.7Q109.6 41.7 105.8 37.9Q102.1 34.2 96.2 34.2Q90.4 34.2 86.6 37.9Q82.8 41.7 82.8 48.7V49.7Q82.8 56.7 86.6 60.5Q90.4 64.2 96.2 64.2Z" fill="currentColor"/><path class="kv-l kv-l1" d="M132.8 74V4H145.4V74Z" fill="currentColor"/><path class="kv-l kv-l2" d="M168.8 74 153 24.4H166.4L177.9 64.8H179.7L191.2 24.4H204.6L188.8 74Z" fill="currentColor"/><path class="kv-l kv-l3" d="M231.1 74.8Q225.3 74.8 221 72.2Q216.6 69.5 214.2 64.8Q211.8 60.1 211.8 54V24.4H224.4V53Q224.4 58.6 227.2 61.4Q229.9 64.2 235 64.2Q240.8 64.2 244 60.4Q247.2 56.5 247.2 49.6V24.4H259.8V74H247.4V67.5H245.6Q244.4 70 241.1 72.4Q237.8 74.8 231.1 74.8Z" fill="currentColor"/><path class="kv-l kv-l4" d="M272.8 74V24.4H285.2V29.8H287Q288.3 27.3 291.3 25.4Q294.3 23.6 299.2 23.6Q304.5 23.6 307.7 25.6Q310.9 27.7 312.6 31H314.4Q316.1 27.8 319.2 25.7Q322.3 23.6 328 23.6Q332.6 23.6 336.4 25.5Q340.1 27.5 342.4 31.4Q344.6 35.4 344.6 41.4V74H332V42.3Q332 38.2 329.9 36.1Q327.8 34.1 324 34.1Q319.7 34.1 317.4 36.8Q315 39.6 315 44.7V74H302.4V42.3Q302.4 38.2 300.3 36.1Q298.2 34.1 294.4 34.1Q290.1 34.1 287.8 36.8Q285.4 39.6 285.4 44.7V74Z" fill="currentColor"/></svg><div id="kv-slow" class="hide" style="text-align:center;color:var(--text2)"><span id="kv-slow-msg"></span> <button type="button" id="kv-reload"></button></div></div><script>/* Runs before the app module loads, so a slow or failed load still gets the notice. */window.kvSlow=setTimeout(function(){var l=document.getElementById('kv-loader');if(!l)return;var g=l.querySelector('svg');if(g)g.classList.remove('kv-busy');var zh=false;try{zh=(localStorage.getItem('lbox-lang')||((navigator.language||'').indexOf('zh')===0?'zh':'en'))==='zh'}catch(e){}document.getElementById('kv-slow-msg').textContent=zh?'加载较慢，请刷新页面重试':'Loading is taking longer than expected. Please refresh.';var b=document.getElementById('kv-reload');b.textContent=zh?'刷新':'Refresh';b.onclick=function(){location.reload()};document.getElementById('kv-slow').classList.remove('hide')},15000);</script>
+<header id="hdr"><div class="wrap">
+<a class="brand" href="#/library" aria-label="Kolvum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354.2 78" height="26" style="width:auto;display:block" role="img" aria-label="Kolvum"><clipPath id="kc5"><rect x="23" y="4" width="55.6" height="70"/></clipPath><rect x="10.6" y="4" width="12.6" height="70" fill="currentColor"/><g clip-path="url(#kc5)"><line x1="-0.6" y1="66.5" x2="64.1" y2="-14.1" stroke="#3D5AFE" stroke-width="2.9"/><line x1="3.3" y1="69.6" x2="68" y2="-11" stroke="#00B3A4" stroke-width="2.9"/><line x1="7.2" y1="72.8" x2="71.9" y2="-7.9" stroke="#FFB300" stroke-width="2.9"/><line x1="11.1" y1="75.9" x2="75.8" y2="-4.7" stroke="#FF4D3D" stroke-width="2.9"/><line x1="39.8" y1="28.2" x2="64.5" y2="85.5" stroke="currentColor" stroke-width="12.6"/></g><path d="M96.2 75.4Q88.8 75.4 82.9 72.4Q77 69.4 73.6 63.7Q70.2 58 70.2 50V48.4Q70.2 40.4 73.6 34.7Q77 29 82.9 26Q88.8 23 96.2 23Q103.6 23 109.5 26Q115.4 29 118.8 34.7Q122.2 40.4 122.2 48.4V50Q122.2 58 118.8 63.7Q115.4 69.4 109.5 72.4Q103.6 75.4 96.2 75.4ZM96.2 64.2Q102 64.2 105.8 60.5Q109.6 56.7 109.6 49.7V48.7Q109.6 41.7 105.8 37.9Q102.1 34.2 96.2 34.2Q90.4 34.2 86.6 37.9Q82.8 41.7 82.8 48.7V49.7Q82.8 56.7 86.6 60.5Q90.4 64.2 96.2 64.2Z" fill="currentColor"/><path d="M132.8 74V4H145.4V74Z" fill="currentColor"/><path d="M168.8 74 153 24.4H166.4L177.9 64.8H179.7L191.2 24.4H204.6L188.8 74Z" fill="currentColor"/><path d="M231.1 74.8Q225.3 74.8 221 72.2Q216.6 69.5 214.2 64.8Q211.8 60.1 211.8 54V24.4H224.4V53Q224.4 58.6 227.2 61.4Q229.9 64.2 235 64.2Q240.8 64.2 244 60.4Q247.2 56.5 247.2 49.6V24.4H259.8V74H247.4V67.5H245.6Q244.4 70 241.1 72.4Q237.8 74.8 231.1 74.8Z" fill="currentColor"/><path d="M272.8 74V24.4H285.2V29.8H287Q288.3 27.3 291.3 25.4Q294.3 23.6 299.2 23.6Q304.5 23.6 307.7 25.6Q310.9 27.7 312.6 31H314.4Q316.1 27.8 319.2 25.7Q322.3 23.6 328 23.6Q332.6 23.6 336.4 25.5Q340.1 27.5 342.4 31.4Q344.6 35.4 344.6 41.4V74H332V42.3Q332 38.2 329.9 36.1Q327.8 34.1 324 34.1Q319.7 34.1 317.4 36.8Q315 39.6 315 44.7V74H302.4V42.3Q302.4 38.2 300.3 36.1Q298.2 34.1 294.4 34.1Q290.1 34.1 287.8 36.8Q285.4 39.6 285.4 44.7V74Z" fill="currentColor"/></svg></a>
+<nav aria-label="Main"><a id="navLibrary" href="#/library">Library</a><a id="navMeasure" href="#/measure">Measure</a><a id="navDevice" href="#/device">Device</a></nav>
+<div class="chips"><label class="chip" style="gap:6px;padding:3px 8px"><span>探头</span><select id="probeTr" style="height:26px;font-size:12px;padding:0 4px"><option value="wifi">Wi-Fi</option><option value="usb">USB</option></select><input id="probeHostIn" style="height:26px;width:155px;font-size:12px;padding:0 6px" placeholder="http://192.168.1.70"><select id="probePortIn" class="hide" style="height:26px;max-width:220px;font-size:12px;padding:0 4px"></select><button id="probePortRefresh" type="button" class="hide" title="刷新端口" style="height:26px;padding:0 6px;font-size:12px">↻</button><button id="probeHostBtn" type="button" style="height:26px;padding:0 8px;font-size:12px">连接</button><button id="probeToWifi" type="button" class="hide" style="height:26px;padding:0 8px;font-size:12px"></button></label><span id="chipQ" class="chip mono hide"></span><span id="chipHost" class="chip">…</span><span id="chipWhite" class="chip">…</span><span id="chipLed" class="chip mono hide"></span><button id="langToggle" type="button" style="height:30px">中文</button></div>
+</div></header>
+<div id="banner"></div>
+<div id="view"></div>
+
+<script>
+let F = null;
+const __LUMINA_EXPORT__ = (() => {
+/* Minimal STORE-only ZIP writer for the Lumina material export.
+ * No external library: local headers + central directory + EOCD, CRC-32 per entry.
+ * The builder parses its own output before returning, so a malformed archive is
+ * reported instead of silently downloaded. */
+
+function crc32(bytes){
+  let c=-1;
+  for(const b of bytes){
+    c^=b;
+    for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xEDB88320:0);
+  }
+  return (c^-1)>>>0;
+}
+
+const u16=n=>[n&255,(n>>>8)&255];
+const u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+
+/* Layout references (APPNOTE 6.3):
+ * local   header 30 fixed bytes + name
+ * central header 46 fixed bytes + name (+ extra + comment, both empty here)
+ * EOCD           22 bytes */
+/* MS-DOS time/date of a JS Date (local time, 2 s resolution). */
+function dosDateTime(d=new Date()){
+  const y=Math.max(1980,d.getFullYear());
+  return {time:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date:((y-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};
+}
+/* Flag bit 11: names are UTF-8. Without it Python's zipfile (Lumina's importer)
+ * decodes names as CP437 and a Chinese brand or material name is mangled. */
+const ZIP_FLAG_UTF8=0x0800;
+
+function storeZip(files,date=new Date()){
+  const enc=new TextEncoder(),local=[],central=[],dt=dosDateTime(date);
+  let off=0;
+  for(const [name,text] of Object.entries(files)){
+    const n=enc.encode(name),d=enc.encode(text),crc=crc32(d);
+    const localHead=[0x50,0x4b,3,4,
+      20,0,        // [4]  version needed to extract (2.0)
+      ...u16(ZIP_FLAG_UTF8), // [6]  general purpose flags
+      0,0,         // [8]  compression method: 0 = STORE
+      ...u16(dt.time),       // [10] last mod time
+      ...u16(dt.date),       // [12] last mod date
+      ...u32(crc),           // [14] CRC-32
+      ...u32(d.length),      // [18] compressed size
+      ...u32(d.length),      // [22] uncompressed size
+      ...u16(n.length),      // [26] file name length
+      0,0,                   // [28] extra field length
+      ...n];
+    local.push(...localHead,...d);
+    central.push(0x50,0x4b,1,2,
+      20,0,        // [4]  version made by (2.0)
+      20,0,        // [6]  version needed (2.0)
+      ...u16(ZIP_FLAG_UTF8), // [8]  flags
+      0,0,         // [10] method: STORE
+      ...u16(dt.time),       // [12] last mod time
+      ...u16(dt.date),       // [14] last mod date
+      ...u32(crc),           // [16] CRC-32
+      ...u32(d.length),      // [20] compressed size
+      ...u32(d.length),      // [24] uncompressed size
+      ...u16(n.length),      // [28] file name length
+      0,0,                   // [30] extra field length
+      0,0,                   // [32] file comment length
+      0,0,                   // [34] disk number start
+      0,0,                   // [36] internal file attributes
+      ...u32(0),             // [38] external file attributes
+      ...u32(off),           // [42] relative offset of the local header
+      ...n);                 // [46] file name
+    off+=localHead.length+d.length;
+  }
+  const count=Object.keys(files).length;
+  const expected=count*46+Object.keys(files).reduce((a,k)=>a+enc.encode(k).length,0);
+  if(central.length!==expected)throw new Error('central directory size mismatch: '+central.length+' vs '+expected);
+  const eocd=[0x50,0x4b,5,6,
+    0,0,                              // [4]  number of this disk
+    0,0,                              // [6]  disk with central directory
+    ...u16(count),...u16(count),      // [8]  entries on disk / total
+    ...u32(central.length),           // [12] central directory size
+    ...u32(local.length),             // [16] central directory offset
+    0,0];                             // [20] comment length
+  const bytes=new Uint8Array([...local,...central,...eocd]);
+  verifyZip(bytes,files);
+  return bytes;
+}
+
+/** Parse the archive we just produced and check offsets, sizes and CRCs. */
+function verifyZip(bytes,files){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const u16at=o=>dv.getUint16(o,true), u32at=o=>dv.getUint32(o,true);
+  if(bytes.length<22)throw new Error('zip too short');
+  const eocd=bytes.length-22;
+  if(u32at(eocd)!==0x06054b50)throw new Error('EOCD signature missing');
+  const count=u16at(eocd+8),cdSize=u32at(eocd+12),cdOff=u32at(eocd+16);
+  if(count!==Object.keys(files).length)throw new Error('entry count mismatch');
+  if(cdOff+cdSize!==eocd)throw new Error('central directory does not end at EOCD');
+  let p=cdOff;
+  for(const [name,text] of Object.entries(files)){
+    if(u32at(p)!==0x02014b50)throw new Error('central header signature missing for '+name);
+    const flags=u16at(p+8),method=u16at(p+10),crc=u32at(p+16),usize=u32at(p+24),
+          nl=u16at(p+28),el=u16at(p+30),cl=u16at(p+32),off=u32at(p+42);
+    const nameOut=new TextDecoder().decode(bytes.subarray(p+46,p+46+nl));
+    if(flags!==ZIP_FLAG_UTF8)throw new Error('unexpected flags for '+name);
+    if(method!==0)throw new Error('expected STORE for '+name);
+    if(nameOut!==name)throw new Error('name mismatch: '+nameOut);
+    if(usize!==new TextEncoder().encode(text).length)throw new Error('size mismatch for '+name);
+    if(u32at(off)!==0x04034b50)throw new Error('local header signature missing for '+name);
+    if(u32at(off+14)!==crc)throw new Error('crc mismatch between headers for '+name);
+    if(u32at(off+18)!==usize)throw new Error('local compressed size mismatch for '+name);
+    const dataOff=off+30+u16at(off+26)+u16at(off+28);
+    if(crc32(bytes.subarray(dataOff,dataOff+usize))!==crc)throw new Error('CRC does not match payload for '+name);
+    p+=46+nl+el+cl;
+  }
+  return true;
+}
+
+/* Lumina material bundle (schema 2.0), byte-for-byte the layout Lumina's own
+ * "export material" produces (core/single_stage/material_library.py):
+ *   lumina_material_export.json             {kind:"lumina_material_export", directory_names:[...]}
+ *   materials/<brand>/<name>/material.json
+ *   materials/<brand>/<name>/stage_A_parameters.json
+ *   lumina_material_bundle.json             per-file sha256, content_hash, material_id, revision_id
+ * The importer verifies every sha256 and the content hash, so they are computed
+ * here over the exact UTF-8 bytes that go into the ZIP. crypto.subtle is not
+ * available on plain http (the device AP), hence the small SHA-256 below. */
+
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+/** SHA-256 of a Uint8Array or string (UTF-8), as lowercase hex. */
+function sha256hex(input){
+  const data=typeof input==='string'?new TextEncoder().encode(input):input;
+  const bitLen=data.length*8, padded=new Uint8Array(((data.length+9+63)>>6)<<6);
+  padded.set(data);padded[data.length]=0x80;
+  const dv=new DataView(padded.buffer);
+  dv.setUint32(padded.length-8,Math.floor(bitLen/2**32));dv.setUint32(padded.length-4,bitLen>>>0);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const W=new Uint32Array(64), r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<padded.length;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0;}
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])>>>0;
+      const t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  return [...H].map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+
+/** One path segment: no separators, no control characters, not "." / "..". */
+function safeSegment(s,fallback){
+  const v=String(s??'').replace(/[\\/\u0000-\u001f:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+  return !v||v==='.'||v==='..'?fallback:v;
+}
+
+function packageFor({brand,name,material,stage},taken){
+  let seg=safeSegment(name,'material'),dir=safeSegment(brand,'Kolvum')+'/'+seg;
+  /* two materials with the same brand/name in one bundle: Lumina needs distinct directories */
+  for(let n=2;taken.has(dir);n++)dir=safeSegment(brand,'Kolvum')+'/'+seg+' ('+n+')';
+  taken.add(dir);
+  const base='materials/'+dir+'/';
+  const stageFile=material.stage_a_params_file||'stage_A_parameters.json';
+  const enc=new TextEncoder();
+  const materialText=JSON.stringify(material,null,2), stageText=JSON.stringify(stage,null,2);
+  const rec=(path,role,text)=>({path,role,sha256:sha256hex(text),bytes:enc.encode(text).length,required:true});
+  const files=[rec(base+'material.json','material_archive',materialText),rec(base+stageFile,'stage_a_parameters',stageText)];
+  /* content hash: "material.json:<sha>\n<stage file name>:<sha>", roles sorted by name */
+  const lines=[...files].sort((a,b)=>a.role<b.role?-1:a.role>b.role?1:0)
+    .map(f=>(f.role==='material_archive'?'material.json':f.path.split('/').pop())+':'+f.sha256);
+  const contentHash='sha256:'+sha256hex(lines.join('\n'));
+  const display={brand:material.brand||'',material_name:material.material_name||name};
+  const est=material.material_summary&&material.material_summary.estimated_rgb;
+  if(Array.isArray(est)&&est.length===3&&est.every(v=>Number.isInteger(v)&&v>=0&&v<=255))display.estimated_rgb=est;
+  const pkg={
+    material_id:'mat_'+sha256hex(dir+'\n'+display.material_name).slice(0,26),
+    revision_id:'rev_'+contentHash.slice(7,33),
+    content_hash:contentHash,channel:'manual',visibility:'private',local_directory:dir,display,files,
+    compatibility:{min_app_version:'0.0.0',material_schema_version:String(material.schema_version||'1')},
+  };
+  return {dir,pkg,entries:[[base+'material.json',materialText],[base+stageFile,stageText]]};
+}
+
+/** Bundle with one or more materials (Lumina imports every package of a bundle). items: [{brand,name,material,stage}]. */
+function luminaBundleFilesMulti(items,exportedAt=new Date().toISOString()){
+  const taken=new Set(),ps=items.map(it=>packageFor(it,taken)),dirs=ps.map(p=>p.dir);
+  const exportManifest={schema_version:'1.0',kind:'lumina_material_export',exported_at:exportedAt,directory_names:dirs,material_count:ps.length};
+  const bundle={schema_version:'2.0',kind:'lumina_material_bundle',exported_at:exportedAt,material_count:ps.length,packages:ps.map(p=>p.pkg)};
+  const files={'lumina_material_export.json':JSON.stringify(exportManifest,null,2)};
+  for(const p of ps)for(const [k,v] of p.entries)files[k]=v;
+  files['lumina_material_bundle.json']=JSON.stringify(bundle,null,2);
+  return {dirs,files};
+}
+
+/** Build the bundle file map for one material. material and stage are plain objects. */
+function luminaBundleFiles({brand,name,material,stage,exportedAt=new Date().toISOString()}){
+  const b=luminaBundleFilesMulti([{brand,name,material,stage}],exportedAt);
+  return {dir:b.dirs[0],files:b.files};
+}
+
+function luminaBundleZip(args){const b=luminaBundleFiles(args);return {dir:b.dir,bytes:storeZip(b.files,args.date)};}
+function luminaBundleZipMulti(items,date){const b=luminaBundleFilesMulti(items);return {dirs:b.dirs,bytes:storeZip(b.files,date)};}
+
+/** Minimal Bambu Studio 3MF for the 3 mm solid swatch (76 x 30 x 3.0 mm, nose + P1/P2 notches, 1 object, 1 material). */
+function swatch3mfBytes(date){
+  const xs=[0,5,26,27,28,48,49,50,76], hy=[10,15,15,14,15,15,14,15,15];
+  const n=xs.length, verts=[], tris=[];
+  const perim=[...xs.map((x,i)=>[x-38,-hy[i]]),...xs.map((x,i)=>[x-38,hy[i]]).reverse()];
+  const m=perim.length;
+  for(const z of [0,3])for(const [x,y] of perim)verts.push(`     <vertex x="${x.toFixed(4)}" y="${y.toFixed(4)}" z="${z.toFixed(4)}"/>`);
+  for(let i=0;i<n-1;i++){
+    const bl=i, br=i+1, tr=m-1-(i+1), tl=m-1-i;
+    tris.push(`     <triangle v1="${bl}" v2="${tr}" v3="${br}"/>`,`     <triangle v1="${bl}" v2="${tl}" v3="${tr}"/>`);
+    tris.push(`     <triangle v1="${m+bl}" v2="${m+br}" v3="${m+tr}"/>`,`     <triangle v1="${m+bl}" v2="${m+tr}" v3="${m+tl}"/>`);
+  }
+  for(let i=0;i<m;i++){const j=(i+1)%m;tris.push(`     <triangle v1="${i}" v2="${j}" v3="${m+j}"/>`,`     <triangle v1="${i}" v2="${m+j}" v3="${m+i}"/>`);}
+  const NS='xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"';
+  const U=i=>`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`, title='Kolvum solid swatch 3.0';
+  return storeZip({
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n <Default Extension="png" ContentType="image/png"/>\n</Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>',
+    '3D/_rels/3dmodel.model.rels':'<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/Objects/object_1.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>',
+    '3D/Objects/object_1.model':`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS}>\n <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n  <object id="1" p:UUID="${U(1)}" type="model">\n   <mesh>\n    <vertices>\n${verts.join('\n')}\n    </vertices>\n    <triangles>\n${tris.join('\n')}\n    </triangles>\n   </mesh>\n  </object>\n </resources>\n <build/>\n</model>\n`,
+    '3D/3dmodel.model':`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS}>\n <metadata name="Application">BambuStudio-02.08.02.61</metadata>\n <metadata name="BambuStudio:3mfVersion">1</metadata>\n <metadata name="Title">${title}</metadata>\n <resources>\n  <object id="2" p:UUID="${U(2)}" type="model">\n   <components>\n    <component p:path="/3D/Objects/object_1.model" objectid="1" p:UUID="${U(3)}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n   </components>\n  </object>\n </resources>\n <build p:UUID="${U(4)}">\n  <item objectid="2" p:UUID="${U(5)}" transform="1 0 0 0 1 0 0 0 1 128 128 0" printable="1"/>\n </build>\n</model>\n`,
+    'Metadata/model_settings.config':`<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="2">\n    <metadata key="name" value="${title}"/>\n    <metadata key="extruder" value="1"/>\n    <metadata key="layer_height" value="0.08"/>\n    <metadata key="initial_layer_print_height" value="0.08"/>\n    <part id="1" subtype="normal_part">\n      <metadata key="name" value="Solid swatch (3.0 mm)"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n      <metadata key="extruder" value="1"/>\n      <mesh_stat face_count="${tris.length}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n    </part>\n  </object>\n</config>\n`
+  },date);
+}
+
+return { luminaBundleZip, luminaBundleZipMulti, swatch3mfBytes, sha256hex };
+})();
+const { luminaBundleZip, luminaBundleZipMulti, swatch3mfBytes, sha256hex } = __LUMINA_EXPORT__;
+</script>
+<script>
+
+/* ---------- Lumina Workshop RPC Bridge ---------- */
+const __WS__ = (() => {
+  let port = null;
+  let readyPromise = null;
+  let reqSeq = 0;
+  const pending = new Map();
+
+  function ensurePort() {
+    if (readyPromise) return readyPromise;
+    readyPromise = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("Workshop host handshake timed out")), 15000);
+      function onMsg(ev) {
+        if (ev.source !== window.parent) return;
+        const d = ev.data;
+        if (!d || d.type !== "lumina.workshop.connect" || !ev.ports || !ev.ports[0]) return;
+        window.removeEventListener("message", onMsg);
+        clearTimeout(timer);
+        port = ev.ports[0];
+        port.onmessage = (pe) => {
+          const msg = pe.data;
+          if (!msg || msg.protocol !== "lumina-workshop-rpc") return;
+          if (msg.kind === "control" && msg.action === "material-import-prepared") {
+            const p = pending.get(msg.requestId);
+            if (p) {
+              try {
+                port.postMessage({ protocol: "lumina-workshop-rpc", version: 1, kind: "control", requestId: msg.requestId, action: "material-import-commit" });
+              } catch {}
+            }
+            return;
+          }
+          if (msg.kind === "response" && msg.requestId) {
+            const p = pending.get(msg.requestId);
+            if (!p) return;
+            pending.delete(msg.requestId);
+            if (msg.ok) p.resolve(msg.result);
+            else p.reject(new Error((msg.error && msg.error.message) || (msg.error && msg.error.code) || "RPC error"));
+          }
+        };
+        port.start();
+        rpc("lifecycle.ready", {}).then(() => resolve(port)).catch(reject);
+      }
+      window.addEventListener("message", onMsg);
+      window.parent.postMessage({
+        type: "lumina.workshop.ready",
+        moduleId: "kolvum.probe",
+        moduleVersion: "1.0.0",
+        apiVersion: "1.2.0",
+        events: ["ui.stateChanged"],
+        features: ["backend.tasks", "materials.import"]
+      }, "*");
+    });
+    return readyPromise;
+  }
+
+  function rpc(method, payload) {
+    if (!port) return Promise.reject(new Error("Workshop port not ready"));
+    const requestId = "fs-" + (++reqSeq) + "-" + Date.now();
+    return new Promise((resolve, reject) => {
+      pending.set(requestId, { resolve, reject });
+      port.postMessage({ protocol: "lumina-workshop-rpc", version: 1, kind: "request", requestId, method, payload });
+    });
+  }
+
+  async function callRpc(method, payload) {
+    await ensurePort();
+    return rpc(method, payload);
+  }
+
+  return { ensurePort, callRpc };
+})();
+
+let __probeTaskChain = Promise.resolve();
+function getProbeHost() {
+  const saved = store.get("fs-probe-host", "http://192.168.1.70");
+  return String(saved || "http://192.168.1.70").trim();
+}
+function setProbeHost(v) {
+  store.set("fs-probe-host", String(v || "").trim() || "http://192.168.1.70");
+}
+
+/* Transport: Wi-Fi (HTTP to the probe's address) or USB (the probe's USB bridge, serial port on this computer). */
+function getProbeTransport() { return store.get("fs-probe-transport", "wifi") === "usb" ? "usb" : "wifi"; }
+function getProbePort() { return String(store.get("fs-probe-port", "") || ""); }
+
+async function backendTask(operation, params) {
+  const submitted = await __WS__.callRpc("backend.submit", { operation, params, inputs: [] });
+  const taskId = submitted.taskId;
+  for (;;) {
+    const task = await __WS__.callRpc("backend.get", { taskId });
+    if (task.status === "succeeded") break;
+    if (task.status === "failed" || task.status === "cancelled" || task.status === "interrupted") {
+      throw new Error((task.error && task.error.message) || ("Backend task " + task.status));
+    }
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  const out = await __WS__.callRpc("backend.readOutput", { taskId, name: "response" });
+  const text = new TextDecoder().decode(new Uint8Array(out.bytes));
+  try { await __WS__.callRpc("backend.remove", { taskId }); } catch {}
+  return JSON.parse(text);
+}
+
+async function probeBackendHttp(url, opt = {}) {
+  const method = (opt.method || "GET").toUpperCase();
+  const body = opt.body !== undefined ? opt.body : null;
+  const usb = getProbeTransport() === "usb";
+  if (usb && !getProbePort()) throw new Error(T("Choose the probe's USB port in the header.", "请在顶部选择探头的 USB 端口。"));
+  const parsed = usb
+    ? await backendTask("probe.usb", { port: getProbePort(), method, path: url, body })
+    : await backendTask("probe.http", { host: getProbeHost(), method, path: url, body });
+  if (parsed.status >= 400) {
+    const b = parsed.body || {};
+    const e = new Error(b.msg || b.error || (typeof b === "string" ? b : "HTTP " + parsed.status));
+    e.code = b.code;
+    throw e;
+  }
+  return parsed.body;
+}
+
+function bytesToBase64(bytes) {
+  let bin = "";
+  const chunk = 8192;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function probeBackendOta(file) {
+  let host = getProbeHost();
+  if (getProbeTransport() === "usb") {
+    const ip = dev && dev.wifi_connected && dev.sta_ip && dev.sta_ip !== "0.0.0.0" ? dev.sta_ip : "";
+    if (!ip) throw new Error(T("Wireless OTA requires Wi-Fi. Connect the probe to Wi-Fi and switch to Wi-Fi in the header.", "无线 OTA 需要通过 Wi-Fi 连接探头。请先给探头配网，并在顶部切换为 Wi-Fi。"));
+    host = "http://" + ip;
+  }
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const firmware_b64 = bytesToBase64(buf);
+  const run = () => backendTask("probe.ota", { host, filename: file.name || "firmware.bin", firmware_b64 });
+  const next = __probeTaskChain.then(run, run);
+  __probeTaskChain = next.catch(() => {});
+  const parsed = await next;
+  if (parsed.status >= 400) {
+    const b = parsed.body || {};
+    throw new Error(b.msg || b.error || (typeof b === "string" ? b : "HTTP " + parsed.status));
+  }
+  return parsed.body;
+}
+
+/* Measurement core (/reconstruction.js and /fit.js) is loaded from the connected probe at runtime. */
+let __qLoadedFor = null, __qState = "built-in", __coreLoading = null;
+function __evalModuleText(codeText, argNames, returnExpr) {
+  const pairs = [];
+  const src = String(codeText || "");
+  let out = "", i = 0, quote = "", esc = false;
+  const skipWs = (p) => { while (p < src.length && /\s/.test(src[p])) p++; return p; };
+  const readWord = (p) => {
+    let s = "";
+    while (p < src.length && /[A-Za-z0-9_$]/.test(src[p])) s += src[p++];
+    return [s, p];
+  };
+  while (i < src.length) {
+    const ch = src[i];
+    if (quote) {
+      out += ch;
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === quote) quote = "";
+      i++;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch; out += ch; i++; continue;
+    }
+    const prev = i > 0 ? src[i - 1] : "";
+    if (!/[A-Za-z0-9_$.]/.test(prev) && (src.startsWith("import", i) || src.startsWith("export", i))) {
+      const kw = src.startsWith("import", i) ? "import" : "export";
+      const after = src[i + kw.length] || "";
+      if (!/[A-Za-z0-9_$]/.test(after)) {
+        const p = skipWs(i + kw.length);
+        if (kw === "import") {
+          if (src[p] === "{") {
+            const endBrace = src.indexOf("}", p);
+            const fromPos = src.indexOf("from", endBrace);
+            const qPos = skipWs(fromPos + 4);
+            const qChar = src[qPos];
+            const qEnd = src.indexOf(qChar, qPos + 1);
+            if (endBrace > 0 && fromPos > 0 && qEnd > 0) {
+              for (const part of src.slice(p + 1, endBrace).split(",")) {
+                const m = part.trim().match(/^([A-Za-z0-9_$]+)(?:\s+as\s+([A-Za-z0-9_$]+))?$/);
+                if (m && m[2] && m[2] !== m[1]) out += "const " + m[2] + "=" + m[1] + ";";
+              }
+              i = src[qEnd + 1] === ";" ? qEnd + 2 : qEnd + 1;
+              continue;
+            }
+          }
+          const semi = src.indexOf(";", p), nl = src.indexOf("\n", p);
+          const end = semi >= 0 && (nl < 0 || semi < nl) ? semi + 1 : (nl >= 0 ? nl + 1 : src.length);
+          i = end;
+          continue;
+        }
+        if (kw === "export" && src[p] === "{") {
+          const endBrace = src.indexOf("}", p);
+          if (endBrace > 0) {
+            for (const part of src.slice(p + 1, endBrace).split(",")) {
+              const m = part.trim().match(/^([A-Za-z0-9_$]+)(?:\s+as\s+([A-Za-z0-9_$]+))?$/);
+              if (m) pairs.push([m[1], m[2] || m[1]]);
+            }
+            i = src[endBrace + 1] === ";" ? endBrace + 2 : endBrace + 1;
+            continue;
+          }
+        }
+        if (kw === "export") {
+          const [declKw, p2] = readWord(p);
+          if (declKw === "function") {
+            const [fnName] = readWord(skipWs(p2));
+            if (fnName) pairs.push([fnName, fnName]);
+            i = p;
+            continue;
+          }
+          if (declKw === "const" || declKw === "let" || declKw === "var") {
+            let depth = 0, q = "", e = false, need = true, cur = "", k = p2;
+            while (k < src.length) {
+              const c = src[k];
+              if (q) { if (e) e = false; else if (c === "\\") e = true; else if (c === q) q = ""; k++; continue; }
+              if (c === "'" || c === '"' || c === "`") { q = c; k++; continue; }
+              if (c === "(" || c === "[" || c === "{") { depth++; need = false; k++; continue; }
+              if (c === ")" || c === "]" || c === "}") { depth = Math.max(0, depth - 1); k++; continue; }
+              if (depth === 0) {
+                if (need) {
+                  if (/[A-Za-z0-9_$]/.test(c)) { cur += c; k++; continue; }
+                  if (cur) { pairs.push([cur, cur]); cur = ""; need = false; }
+                  else if (!/\s/.test(c)) need = false;
+                }
+                if (c === ",") { need = true; cur = ""; }
+                else if (c === ";") break;
+              }
+              k++;
+            }
+            if (cur) pairs.push([cur, cur]);
+            i = p;
+            continue;
+          }
+        }
+      }
+    }
+    out += ch;
+    i++;
+  }
+  const seen = new Set();
+  const ret = returnExpr || ("{" + pairs.filter(([, pub]) => !seen.has(pub) && seen.add(pub)).map(([loc, pub]) => loc === pub ? pub : JSON.stringify(pub) + ":" + loc).join(",") + "}");
+  window.__KOLVUM_MOD__ = null;
+  const el = document.createElement("script");
+  el.textContent = "window.__KOLVUM_MOD__=((" + argNames.join(", ") + ")=>{\n" + out + "\nreturn " + ret + ";});";
+  document.head.appendChild(el);
+  el.remove();
+  const fn = window.__KOLVUM_MOD__;
+  window.__KOLVUM_MOD__ = null;
+  return fn;
+}
+
+async function loadDeviceQ(force = false) {
+  const key = getProbeTransport() + "|" + (getProbeTransport() === "usb" ? getProbePort() : getProbeHost()) + "|" + ((dev && dev.reconstruction) || "");
+  if (!force && F && key === __qLoadedFor) return F;
+  if (__coreLoading && !force) return __coreLoading;
+  __coreLoading = (async () => {
+    try {
+      const reconCode = await api("/reconstruction.js");
+      const fitCode = await api("/fit.js");
+      if (typeof reconCode !== "string" || typeof fitCode !== "string") throw new Error("bad core response");
+      const reconMod = __evalModuleText(reconCode, [], "{ RECONSTRUCTION }")();
+      if (!reconMod || !reconMod.RECONSTRUCTION || !Array.isArray(reconMod.RECONSTRUCTION.Q)) throw new Error("bad reconstruction");
+      F = __evalModuleText(fitCode, ["RECONSTRUCTION"], null)(reconMod.RECONSTRUCTION);
+      __qLoadedFor = key;
+      __qState = (dev && dev.reconstruction && dev.reconstruction !== "built-in") ? "per-unit" : "built-in";
+      const c = document.getElementById("chipQ");
+      if (c) {
+        c.textContent = "Q " + F.RECONSTRUCTION_INFO.version;
+        c.classList.toggle("hide", false);
+      }
+      return F;
+    } catch (e) {
+      __qLoadedFor = null;
+      const c = document.getElementById("chipQ");
+      if (c && !F) {
+        c.textContent = T("Core not loaded", "未加载核心");
+        c.classList.toggle("hide", false);
+      }
+      throw e;
+    } finally {
+      __coreLoading = null;
+    }
+  })();
+  return __coreLoading;
+}
+
+async function listProbePorts() {
+  const sel = document.getElementById("probePortIn");
+  if (!sel) return;
+  sel.innerHTML = '<option value="">' + T("Searching…", "正在查找……") + "</option>";
+  try {
+    const r = await backendTask("probe.ports", {});
+    const ports = (r.body && r.body.ports) || [];
+    const cur = getProbePort();
+    sel.innerHTML = ports.length
+      ? ports.map(p => '<option value="' + esc(p.device) + '"' + (p.device === cur ? " selected" : "") + ">" + esc(p.device) + (p.espressif ? " · ESP32" : "") + (p.description ? " · " + esc(p.description) : "") + "</option>").join("")
+      : '<option value="">' + T("No serial port found", "没有找到串口") + "</option>";
+    if (!cur && ports.length && ports[0].espressif) sel.value = ports[0].device;
+  } catch (e) {
+    sel.innerHTML = '<option value="">' + esc(e.message) + "</option>";
+  }
+}
+
+function applyTransportUi() {
+  const usb = getProbeTransport() === "usb";
+  const tr = document.getElementById("probeTr"), host = document.getElementById("probeHostIn"), port = document.getElementById("probePortIn"), ref = document.getElementById("probePortRefresh");
+  if (!tr) return;
+  tr.value = usb ? "usb" : "wifi";
+  host.classList.toggle("hide", usb); port.classList.toggle("hide", !usb); ref.classList.toggle("hide", !usb);
+  if (usb && !port.options.length) listProbePorts();
+}
+
+/* Over USB, once the probe is on the home network, offer to switch to Wi-Fi at its address. */
+function renderTransportHint() {
+  const b = document.getElementById("probeToWifi");
+  if (!b) return;
+  const ip = dev && dev.wifi_connected && dev.sta_ip && dev.sta_ip !== "0.0.0.0" ? dev.sta_ip : "";
+  b.classList.toggle("hide", !(getProbeTransport() === "usb" && ip));
+  if (ip) { b.textContent = T("Use Wi-Fi (", "改用 Wi-Fi（") + ip + T(")", "）"); b.dataset.ip = ip; }
+}
+
+async function importArchiveToLumina(fileName, bytes, items) {
+  const archiveBytes = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  let safeName = String(fileName || "kolvum-material.zip")
+    .replace(/\.zip$/i, "")
+    .replace(/[^A-Za-z0-9._ -]+/g, "-")
+    .replace(/^[^A-Za-z0-9]+/, "")
+    .slice(0, 120)
+    .trim();
+  if (!safeName) safeName = "kolvum-material";
+  safeName += ".zip";
+  const summary = {
+    materials: (items || []).slice(0, 16).map((it) => ({
+      name: String(it.name || "Material").trim().slice(0, 120) || "Material",
+      brand: String(it.brand || "Kolvum").trim().slice(0, 120) || "Kolvum"
+    }))
+  };
+  return __WS__.callRpc("material.import", { fileName: safeName, archiveBytes, summary });
+}
+
+
+/* Product name lives here only; the export brand below keeps the Lumina folder name. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';try{lang=localStorage.getItem('lbox-lang')||(navigator.language||'').startsWith('zh')&&'zh'||'en'}catch{}
+const T=(en,zh)=>lang==='zh'?zh:en;
+const num=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
+const dnum=(v,d=1)=>v==null||!isFinite(v)?'–':(+v).toFixed(d);
+const __memStore=new Map();const store={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?(__memStore.has(k)?__memStore.get(k):d):JSON.parse(v)}catch{return __memStore.has(k)?__memStore.get(k):d}},set(k,v){__memStore.set(k,v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){__memStore.delete(k);try{localStorage.removeItem(k)}catch{}}};
+
+/* ---------- state ---------- */
+let dev=null, session=null, sessionsList=[], accepted=new Set(), fitResult=null, busy=false, inFlight=0, proxyBusy=false, buttonSeen=null;
+let intCfg={u1_host:'',u1_port:80,u1_api_key_set:false,spoolman_url:''}, u1State={reachable:false,printing:false,can_write_colour:false,channels:[]};
+let lastMsg='', lastReading=null, wifiDismissed=store.get('fs-wifi-skip',false);
+const FALLBACK_LAYERS=[0,1,2,3,4,6,8,12,25];
+const NOISE=0.012;   /* single-reading anomaly floor, linear sRGB (re-seat repeat is about 0.005) */
+
+/* ---------- api ---------- */
+async function api(url,opt={}){
+  const run = async () => {
+    inFlight++;
+    try { return await probeBackendHttp(url, opt); }
+    finally { inFlight--; }
+  };
+  const next = __probeTaskChain.then(run, run);
+  __probeTaskChain = next.catch(() => {});
+  return next;
+}
+const post=(url,body)=>api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function proxyCall(fn){if(proxyBusy)throw Error(T('Another printer/Spoolman request is already running.','已有另一个打印机/Spoolman 请求正在进行中。'));proxyBusy=true;try{return await fn();}finally{proxyBusy=false;}}
+
+/* ---------- session helpers ---------- */
+/* Lumina's own strip (黑白底长条色卡 v0.3): 22.7 x 173 x 3 mm, face down, 20 x 20 mm patches 20 mm apart, about 16 mm of
+   bare base at both ends. 0-0.32 mm and 1.92-2.0 mm are printed at 0.08, the rest at 0.16 (its layer_config_ranges).
+   It has no detents and does not fit the track: the probe is held on each patch by hand. */
+const LUMINA03=[[0,0],[1,.08],[2,.16],[3,.24],[4,.32],[6,.64],[10,1.28],[15,2]];
+const luminaStripManifest=()=>({format:'lumina-official-strip',version:'0.3',variant:'lumina-0.3',substrate:'white and black strips from the Lumina 3MF',layer_height_mm:.08,layer_note:'0-0.32 and 1.92-2.0 mm at 0.08 mm layers, 0.32-1.92 mm at 0.16 mm',base_mm:3,card_mm:[22.7,173,3],patch_mm:20,pitch_mm:20,white_reference:'dock',measure_order:LUMINA03.map((_,i)=>'P'+(i+1)),patches:LUMINA03.map(([l,t],i)=>({id:'P'+(i+1),layers:l,thickness_mm:t,centre_mm:i?[0,-60.25+20*(i-1)]:[0,-78]}))});
+const handHeld=()=>{try{return F.cardFor(session,'white').format==='lumina-official-strip';}catch{return false;}};
+const stripManifest=h=>({format:'lumina-box-gradient-strip',version:3,variant:'strip-0.'+(h===.04?'04':'08'),substrate:'chosen when printing: print once on white and once on black',layer_height_mm:h,base_mm:2,card_mm:[230,30,3],patch_mm:22,pitch_mm:22,white_reference:'P1 of the white-substrate strip, measured in the track',measure_order:FALLBACK_LAYERS.map((_,i)=>'P'+(i+1)),patches:FALLBACK_LAYERS.map((l,i)=>({id:'P'+(i+1),layers:l,thickness_mm:l*h,centre_mm:[27+22*i,0]}))});
+const swatchManifest=()=>({format:'lumina-box-solid-swatch',version:1,thickness_mm:3,card_mm:[76,30,3],patch_mm:22,white_reference:'dock',measure_order:['S1'],patches:[{id:'S1',layers:null,thickness_mm:3,centre_mm:[27,0]}]});
+const readings=(sub,pid)=>(session&&session.substrates[sub]&&session.substrates[sub].patches[pid])||[];
+const patchesOf=sub=>F.cardFor(session,sub).patches;
+const singlePass=()=>session&&session.repeats===1;
+function patchRgb(sub,pid){const rs=readings(sub,pid);if(!rs.length)return null;const v=rs.map(r=>F.spectrumToLinearRgb(F.entryR8(r,session)));return [0,1,2].map(c=>v.reduce((a,x)=>a+x[c],0)/v.length);}
+function patchR8(sub,pid){const rs=readings(sub,pid);if(!rs.length)return null;const v=rs.map(r=>F.entryR8(r,session));return [0,1,2,3,4,5,6,7].map(b=>v.reduce((a,x)=>a+x[b],0)/v.length);}
+const subName=sub=>sub==='white'?T('White-base strip','白底梯度条'):sub==='black'?T('Black-base strip','黑底梯度条'):T('Solid swatch','本色块');
+const acceptKey=()=>'lbox-accepted-'+(session?session.id:'');
+function loadAccepted(){accepted=new Set(store.get(acceptKey(),[]));}
+function saveAccepted(){store.set(acceptKey(),[...accepted]);}
+const onlyKey=()=>'fs-only-'+(session?session.id:'');
+function cardsToMeasure(){
+  const only=store.get(onlyKey(),null);if(only)return [only];
+  if(!F.cardFor(session,'white')&&!F.cardFor(session,'black'))return ['swatch'];
+  const cnt=sub=>patchesOf(sub).reduce((n,p)=>n+readings(sub,p.id).length,0);
+  return cnt('white')===0&&cnt('black')>0?['black']:['white','black'];
+}
+
+/* Single-pass check: one reading per patch is enough unless a patch breaks the ladder's trend
+   (darker/lighter than its neighbours allow) or the reading saw stray light. Those are asked again. */
+function flagsFor(sub){
+  const ps=patchesOf(sub), v=ps.map(p=>patchRgb(sub,p.id)), flags={};
+  ps.forEach((p,i)=>{if(readings(sub,p.id).some(r=>r.leak))flags[p.id]='leak';});
+  const known=v.map((x,i)=>x?i:-1).filter(i=>i>=0);
+  if(known.length<3)return flags;
+  const first=known[0],last=known[known.length-1];
+  const full=v.every(Boolean);
+  const skip=full&&sub==='white'?F.fluorescentChannels(v,null):[];
+  for(let c=0;c<3;c++){
+    if(skip.includes(c))continue;
+    const span=v[last][c]-v[first][c];
+    if(Math.abs(span)<=2*NOISE)continue;
+    const dir=Math.sign(span);
+    for(let k=1;k<known.length;k++){
+      const i=known[k],j=known[k-1];
+      if(dir*(v[i][c]-v[j][c])>=-NOISE)continue;
+      const dev=x=>{const a=known.indexOf(x);const L=known[a-1],R=known[a+1];if(L==null||R==null)return x===last?Infinity:-1;return Math.abs(v[x][c]-(v[L][c]+v[R][c])/2);};
+      const blame=dev(i)>=dev(j)?i:j;
+      if(!flags[ps[blame].id])flags[ps[blame].id]='trend';
+    }
+  }
+  return flags;
+}
+function currentStep(){
+  if(!session)return null;
+  if(!singlePass()){const s=F.nextStep(session,accepted);return s&&{...s,why:s.direction||''};}
+  for(const sub of cardsToMeasure()){
+    const ps=patchesOf(sub);
+    for(const p of ps)if(!readings(sub,p.id).length)return {substrate:sub,patch:p.id,layers:p.layers,thickness_mm:p.thickness_mm,status:F.patchStatus([],session),action:'measure',reading:1,why:'forward'};
+    const flags=flagsFor(sub);
+    for(const p of ps){
+      const rs=readings(sub,p.id),n=rs.length,base={substrate:sub,patch:p.id,layers:p.layers,thickness_mm:p.thickness_mm};
+      if(n>=2){const st=F.patchStatus(rs,session);if(st.state==='ok'||accepted.has(sub+':'+p.id))continue;
+        if(st.state==='outlier')return {...base,status:st,action:'discard',reading:n,why:'outlier'};
+        if(n>=F.MAX_READINGS)return {...base,status:st,action:'decide',reading:n,why:'unstable'};
+        return {...base,status:st,action:'measure',reading:n+1,why:'retake'};}
+      if(flags[p.id]&&!accepted.has(sub+':'+p.id))return {...base,status:F.patchStatus(rs,session),action:'measure',reading:2,why:flags[p.id]};
+    }
+  }
+  return null;
+}
+function cardProgress(sub){const ps=patchesOf(sub);return {done:ps.filter(p=>readings(sub,p.id).length).length,total:ps.length};}
+
+/* ---------- white reference ---------- */
+function whiteState(){if(!dev)return 'unknown';if(!dev.white_present||dev.white_stale||dev.white_age_s<0)return 'missing';return dev.white_max_age_s-dev.white_age_s<60?'expiring':'ok';}
+const ago=s=>s<90?T(s+' s ago',s+' 秒前'):s<5400?T(Math.round(s/60)+' min ago',Math.round(s/60)+' 分钟前'):T((s/3600).toFixed(1)+' h ago',(s/3600).toFixed(1)+' 小时前');
+
+/* ---------- fit (same maths and checks as before; single-pass sessions need one reading per patch) ---------- */
+function computeFit(){
+  fitResult=null;if(!session)return {missing:['session']};
+  const S=F.sessionSamples(session),missing=[];
+  const emptyCard=sub=>S.count[sub].every(n=>n===0);
+  const only=emptyCard('white')&&!emptyCard('black')?'black':emptyCard('black')&&!emptyCard('white')?'white':null;
+  for(const sub of ['white','black'])if(sub!==({black:'white',white:'black'})[only])S.ids.forEach(id=>{
+    const rs=readings(sub,id),st=F.patchStatus(rs,session);
+    const done=singlePass()?rs.length>=1&&(rs.length<2||st.state==='ok'||accepted.has(sub+':'+id)||st.state==='partial'):F.patchDone(st,accepted.has(sub+':'+id));
+    if(!done)missing.push(sub+' '+id);});
+  if(missing.length)return {missing};
+  const t=S.thickness;let white=S.white,black=S.black;const zero3=()=>[0,0,0];
+  if(only==='black'){white=black.map(zero3);S.sd.white=black.map(zero3);}
+  if(only==='white'){black=white.map(zero3);S.sd.black=white.map(zero3);}
+  const fluorescent=only?[]:F.fluorescentChannelsGated(white,S.sd.white,F.sessionWhite8(session));
+  const hump=only?[]:F.fluorescentChannels(white,S.sd.white).filter(c=>!fluorescent.includes(c));
+  const fit=F.fitRgb(white,black,t,{fluorescent:[...fluorescent,...hump],sd:S.sd,only,proxy:S.proxy});
+  if(only){const Ef=fit.map(f=>f.E);const own=()=>Ef.slice();
+    if(only==='black'){white=white.map(own);S.white=white;fit.forEach(f=>f.C0_white=f.E);}
+    else{black=black.map(own);S.black=black;fit.forEach(f=>f.C0_black=f.E);}}
+  const tq=Array.isArray(t)?t:t.white,cw=F.cardFor(session,'white');const quality=F.fitStatuses(white,black,tq,fit,fluorescent);
+  hump.forEach(c=>{const q=quality.channels[c];q.reasons.push('rgb_hump');if(q.status==='ok')q.status='warn';});
+  const bands8=only?null:{white:F.sessionWhite8(session),black:F.cardFor(session,'black').patches.map(p=>F.patchR8(session,'black',p.id))};
+  const skipCh=only?null:[...fluorescent,...hump];
+  const orderIssues=only?[]:F.orderOutliers(white,black,S.sd,skipCh||[],bands8);
+  const warn=F.warnings(white,black,tq,fit,S.sd,skipCh,bands8).map(w=>hump.length&&w.startsWith(F.WARN.fluor)?(fluorescent.length?F.WARN.fluor+' '+fluorescent.map(c=>'RGB'[c]).join(''):null):w).filter(Boolean);
+  const p1readings=readings('white',S.ids[0]),isStrip=cw.format==='lumina-box-gradient-strip'||cw.format==='lumina-official-strip';
+  const whiteRefCheck=p1readings.some(r=>{const rho=(session.whites&&session.whites[String(r.white_id)]&&session.whites[String(r.white_id)].rho)||0.98;const v=F.entryR8(r,session);return v.reduce((a,x)=>a+x,0)/v.length>=0.95*rho;});
+  if(whiteRefCheck&&!isStrip)warn.push(T('White-card P1 is too close to the calibration reference; use a real PTFE reference, not printed white.','白底卡 P1 过于接近校白参考；请使用真正的 PTFE 白参考，不要用打印白色校白。'));
+  const E=fit.map(f=>f.E),k=fit.map(f=>f.k),hex=F.rgbHex(E);
+  fitResult={S,fit,E,k,hex,warnings:warn,quality,fluorescent,hump,whiteRefCheck,only,white,black,tq,orderIssues};
+  return {fit:fitResult};
+}
+const R4=v=>v.map(x=>+x.toFixed(4)),R6=v=>v.map(x=>+x.toFixed(6)),U6=v=>R6(v.map(x=>Math.min(1,Math.max(0,x))));
+function fitDE(){const {S,E,k}=fitResult,tw=Array.isArray(S.thickness)?S.thickness:S.thickness.white,tb=Array.isArray(S.thickness)?S.thickness:S.thickness.black;return F.luminaFitDeltaE(E,k,S.white[0],S.black[0],tw,tb,S.white,S.black,fitResult.only);}
+
+
+/* Official nominal colours (published colour tables; marketing values, not measurements). Shown next to the measured colour when brand, type and name match, as a sanity check. */
+const BAMBU_PLA_BASIC={'白色':'FFFFFF','杏色':'F7E6DE','金色':'E4BD68','银色':'A6A9AA','灰色':'8E9089','青铜色':'847D48','棕色':'9D432C','红色':'C12E1F','品红色':'EC008C','粉色':'F55A74','橙色':'FF6A13','黄色':'F4EE2A','拓竹绿':'00AE42','圣诞绿':'3F8E43','青色':'0086D6','蓝色':'0A2989','紫色':'5E43B7','蓝灰色':'5B6579','黑色':'000000','浅灰色':'D1D3D5','暖黄色':'FEC600','苹果绿色':'BECF00','南瓜橙色':'FF9016','桃红色':'F5547C','松石绿色':'00B1B7','钴蓝色':'0056B8','深灰色':'545454','可可棕色':'6F5034','胭脂红色':'9D2235','绀紫色':'482960'};
+const BAMBU_ALIAS={'品红':'品红色','深蓝':'蓝色','绿色':'拓竹绿','白':'白色','黑':'黑色'};
+const ALIZ_PETG={'黄色':'FEDD00','肤色':'E4D5D3','樱花粉':'E4C6D4','橙色':'FF6A39','米黄色':'EFDDB2','白色':'FFFFFF','朱砂红':'CB333B','大红色':'D50032','品红色':'DB3EB1','琥珀金':'C5A900','金属钛空橙':'E58F33','柠檬绿':'6CC24A','克莱因蓝':'00358E','酒红色':'6D3332','咖啡色':'6B3D2E','棕色':'7B4D35','青色':'0084D4','浅灰色':'97999B','绿色':'00843D','紫罗兰':'8866BC','薄荷绿':'2DCCD3','湖蓝色':'147BD1','橄榄绿':'686F12','军绿色':'284734','墨绿色':'3E4827','闪光银':'75787B','蓝灰色':'4E5B73','铁灰色':'3D3935','金属香槟金':'87674F','金属黄铜色':'BD9B60','黑色':'000000','金属银':'8A8D8F','寒武岩灰蓝':'708090','金属松湖绿':'20B2AA','金属钛暮紫':'8A2BE2','金属紫':'9370DB','金属黑镍色':'000000','金属铜色':'B87333','金属红铜色':'8B4513'};
+const ALIZ_ALIAS={'品红':'品红色','白':'白色','黑':'黑色','黄':'黄色','橙':'橙色','青':'青色','绿':'绿色','棕':'棕色','钛空橙':'金属钛空橙','香槟金':'金属香槟金','黄铜色':'金属黄铜色','松湖绿':'金属松湖绿','钛暮紫':'金属钛暮紫','黑镍色':'金属黑镍色','红铜色':'金属红铜色'};
+const NOMINAL_BRANDS=[
+  {re:/bambu|拓竹/i,typeRe:/pla/i,strip:/^(bambu|拓竹)(pla)?(basic)?/i,table:BAMBU_PLA_BASIC,alias:BAMBU_ALIAS,en:'Bambu',zh:'拓竹'},
+  {re:/aliz|爱丽兹|艾丽兹/i,typeRe:/petg/i,strip:/^(aliz|爱丽兹|艾丽兹)(petg)?/i,table:ALIZ_PETG,alias:ALIZ_ALIAS,en:'Aliz',zh:'爱丽兹'},
+];
+function brandNominal(m){
+  if(!m)return null;
+  const spec=NOMINAL_BRANDS.find(b=>b.re.test(m.brand||'')&&b.typeRe.test(m.type||''));
+  if(!spec)return null;
+  const n=String(m.name||'').replace(/\s+/g,'').replace(spec.strip,'');
+  const key=spec.table[n]?n:spec.alias[n]||(spec.table[n+'色']?n+'色':null);
+  return key?{name:key,hex:'#'+spec.table[key],en:spec.en,zh:spec.zh}:null;
+}
+const hexToLinear=h=>[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;});
+
+/* ---------- what a warning means and what to do (the export keeps the English codes and texts) ---------- */
+function maxT(){try{const c=F.cardFor(session,'white');return Math.max(...c.patches.map(p=>p.thickness_mm));}catch{return 1;}}
+function warnText(w){
+  const W=F.WARN,mm=maxT();
+  if(w===W.thick)return T('Even the thickest patch ('+mm+' mm) still shows the base: the filament is translucent, so its own colour E is extrapolated. Usually fine — Lumina rarely stacks more than this. If thick solid areas matter, check one 3 mm print against the result.','最厚的色块（'+mm+' mm）仍透出底色：耗材偏透明，本色 E 是外推出来的。一般没问题——Lumina 叠色很少超过这个厚度。如果在意大面积厚实区域的颜色，打一块 3 mm 的样和结果对比一下。');
+  if(w===W.kPoor)return T('Dark or saturated channels become opaque within 1–2 layers; this is normal. If such a channel should be light, re-measure P2–P4.','部分深色或饱和通道在 1–2 层即不透光，属正常现象。如果这个通道应该是浅色，重测 P2–P4。');
+  if(w===W.whiteCard)return T('White on the white strip barely changes, so E and k come from the black strip. Expected for white or very light filament; next time use the "black or white filament" option and measure only the black strip.','白底条上几乎看不出变化，E 和 k 取自黑底条。白色或很浅的耗材本来就这样；下次可以选"黑色或白色耗材"，只测黑底条。');
+  if(w===W.kVaries)return T('Thin and thick patches don\'t quite follow one trend. If the thin patches show gaps or shine, reprint the strip with the first layer at the strip layer height; otherwise it is fine to use.','薄层和厚层的透光趋势不太一致。如果薄色块有缝隙或反光，用梯度条的层高重打首层后再测；否则可以正常使用。');
+  if(w===W.order){
+    const issues=fitResult?.orderIssues||[],ids=fitResult?.S?.ids||[];
+    if(issues.length){
+      const parts=issues.map(o=>{
+        const sub=o.substrate==='white'?T('White','白底'):T('Black','黑底');
+        const p=ids[o.patch_index]||('P'+(o.patch_index+1));
+        const prev=ids[o.patch_index-1]||('P'+o.patch_index);
+        if(o.reason==='stalled')return T(`${sub} ${p} reads almost the same as ${prev} — possibly measured on ${prev}'s position`,`${sub} ${p} 和 ${prev} 读数几乎一样，可能测到了 ${prev} 的位置`);
+        return T(`${sub} ${p}${o.channel?' '+o.channel:''} breaks the trend`,`${sub} ${p}${o.channel?' '+o.channel:''} 趋势反转`);
+      });
+      return parts.join(' · ')+T('. Open "Re-measure patches" to measure them again.','。点“补测色块”重测这几块。');
+    }
+    return T('A patch breaks the trend of its neighbours — usually the strip was not clicked in, or the probe tilted. Find the red cells in the ΔE table below, open "Re-measure patches" and measure those again.','有色块和相邻色块的趋势不一致——通常是梯度条没卡到位，或探头放歪了。在下方 ΔE 表里找红色的格子，点"补测色块"重测这几块。');
+  }
+  if(w.startsWith(W.fluor)){const ch=w.slice(W.fluor.length).trim(),hasFluo=session&&session.fluo&&F.fitFluorescence(session).status==='ok';const tail=hasFluo?'':T(' Red + UV below records how strong it is.','可在下方补测红光 + UV 记录荧光强度。');return T('Fluorescent ('+ch+'), fitted from the black strip. Stacks with it on top may print slightly redder than Lumina predicts.','检测到荧光（'+ch+'），已改用黑底条拟合。叠在上层时打印出来可能比 Lumina 预测的略偏红。')+tail;}
+  return w;
+}
+const REASON={
+  E_hard_limit:['E is pinned at 0 or 1','E 被压到了 0 或 1','Usually a white / very light filament measured on both strips (use the black strip only) or a reading taken off the strip.','通常是白色或很浅的耗材两根条都测了（改成只测黑底条），或者有读数不是在梯度条上测的。'],
+  channel_bright:['channel brighter than white (fluorescent emission), E capped at 1','通道比白板还亮（荧光发光），E 封顶为 1','Real result. Lumina cannot go above 1, so prints with it thick on top are a little brighter than predicted; the red + UV pass and the fluorescence block carry the emission.','真实结果。Lumina 的 E 最高只能到 1，所以它厚涂在最上层时，打印会比预测略亮；红光 + UV 测量和导出的荧光数据块会记录这部分发光。'],
+  channel_dark:['channel ≈ 0 (no such light in the colour)','通道 ≈ 0（颜色里几乎没有这种光）','Real result, nothing to do.','真实结果，不用处理。'],
+  rmse_over_0_05:['the model misses the ladder by more than 0.05','模型和梯度条读数差超过 0.05','Re-measure the patches with red ΔE cells; if they read the same again, check the strip print (gaps, wrong order).','重测 ΔE 表里红色的色块；重测还一样，就检查梯度条打印（缝隙、顺序）。'],
+  rmse_over_0_02:['the model misses the ladder by 0.02–0.05','模型和梯度条读数差 0.02–0.05','Usable. Often a translucent filament (one E/k per channel is a simplification).','可以用。半透明耗材常见（每通道一组 E/k 只是近似）。'],
+  fewer_than_2_finite_points:['too few readings','读数太少','Measure the missing patches.','把缺的色块补测上。'],
+  fluorescent:['fluorescent, fitted from black strip','荧光通道，已改用黑底条拟合','Normal for fluorescent filaments.','荧光耗材的正常处理方式。'],
+  rgb_hump:['above the bare base in RGB, not fluorescent (colour conversion of a saturated colour), fitted from the black strip','RGB 上高过裸底板，但不是荧光（饱和色换算到 sRGB 造成的），改用黑底条拟合','Nothing to do.','不用处理。'],
+  E_bracket_edge:['E near search bound','E 靠近搜索边界','Usually harmless.','一般不影响使用。'],
+  not_converged:['thickest patches on white and black still differ','白底和黑底最厚色块仍不一样','Translucent filament; see the note on the thickest patch.','耗材偏透明；见说明里关于最厚色块的那条。'],
+  k_from_bands:['k taken from the sensor bands (the channel reads below zero)','k 取自传感器波段（这个通道读数低于 0）','Nothing to do; see the note.','不用处理，见说明。'],
+  out_of_gamut:['the colour is outside sRGB in this channel; the RGB fit can only approximate it','这个通道的颜色超出 sRGB，RGB 拟合只能近似','Nothing to do; re-measuring will not change it.','不用处理，重测也不会改善。'],
+  fewer_than_3_informative_steps:['opaque within 1–2 layers','1–2 层即基本遮盖','Expected for dark or saturated channels.','深色或饱和通道的正常现象。'],
+};
+function reasonText(code){const r=REASON[code.replace(/\./g,'_')];return r?T(r[0],r[1])+' — '+T(r[2],r[3]):code;}
+const statusText=s=>s==='fail'?T('check','需检查'):s==='warn'?T('note','提示'):T('ok','正常');
+
+/* ---------- export (unchanged format; byte-identical to the previous WebUI for the same session) ---------- */
+function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+/* Download names say which filament it is: brand-type-name-0.08mm-20261129-1942 (the session id stays ASCII for
+   the probe's file system; the name may be Chinese). Characters a file system rejects are dropped. */
+function fileBase(s){
+  const m=s.material||{},clean=x=>String(x||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').trim().replace(/\s+/g,'_');
+  const parts=[];for(const x of [m.brand,m.type,m.name])if(clean(x)&&!parts.some(p=>p.toLowerCase()===clean(x).toLowerCase()))parts.push(clean(x));
+  let lh='';try{lh=F.cardFor(s,'white').layer_height_mm+'mm';}catch{}
+  const when=(/^(\d{8}-\d{4})/.exec(s.id||'')||[])[1]||'';
+  return [...parts,lh,when].filter(Boolean).join('-')||s.id;
+}
+function exportRaw(){if(!session)return;download(JSON.stringify(session,null,2),fileBase(session)+'.json','application/json');}
+/* One Lumina material (brand, name, material.json, stage_A) from the open session and its fit. */
+/* spectral: experimental. Adds the per-band (F1..F8) E/k fit under meta.box.bands for the band-stacking build of Lumina.
+   Lumina keeps meta.box as it is, so today's Lumina imports the same material as the normal download. */
+function luminaItem(opts={}){
+  const {S,fit,E,k,warnings,quality}=fitResult,now=new Date().toISOString(),layers=S.layers,cw=F.cardFor(session,'white'),cb=F.cardFor(session,'black'),lh=cw.layer_height_mm,tw=Array.isArray(S.thickness)?S.thickness:S.thickness.white,tb=Array.isArray(S.thickness)?S.thickness:S.thickness.black;
+  const qualityReasons=quality.channels.flatMap((q,c)=>q.reasons.map(r=>'RGB'[c]+': '+r));
+  const forced=quality.overall==='fail';
+  const perPatch=S.ids.map((id,i)=>({patch:id,layers:layers[i],thickness_mm:{white:tw[i],black:tb[i]},white_linear:R4(S.white[i]),black_linear:R4(S.black[i]),
+    readings:{white:S.count.white[i],black:S.count.black[i]},repeat_delta_e:{white:S.repeat.white[i],black:S.repeat.black[i]}}));
+  const spec={grid_cols:3,grid_rows:3,block_mm:cw.patch_mm,layer_height_mm:lh,step_layers:layers,max_step_layers:layers[layers.length-1]};
+  const fde=F.luminaFitDeltaE(E,k,S.white[0],S.black[0],tw,tb,S.white,S.black,fitResult.only);
+  const validation={overall:{mean_delta_e:+fde.mean_delta_e.toFixed(4),max_delta_e:+fde.max_delta_e.toFixed(4),rmse_linear:fit.reduce((a,f)=>a+f.rmse_linear,0)/3,channel_rmse:fit.map(f=>f.rmse_linear),verification_count:1,aggregation_method:'refit_combined_samples'}};
+  const C0w=S.white[0],C0b=S.black[0];
+  const u1Brand=session.u1&&session.u1.vendor&&session.u1.vendor!=='NONE'?session.u1.vendor:'';
+  const u1Name=session.u1?[session.u1.vendor,session.u1.type,session.u1.subtype].filter(x=>x&&x!=='NONE').join(' '):'';
+  const name=session.material.name||u1Name||session.id,brand=session.material.brand||u1Brand||'Kolvum';
+  const stage={param_type:'stage_A',
+    meta:{schema_version:'1.0',generated_at:now,source:'lumina_box_gradient_card',workflow:'single-stage-kit',warnings:[...warnings,...qualityReasons],image_source:'spectrometer',verification_count:1,
+      firmware_version:(dev&&dev.fw)||'unknown',box:{per_patch:perPatch,ladders:{white:cw,black:cb},whites:session.whites,raw_session_id:session.id,reconstruction:F.RECONSTRUCTION_INFO,
+        forced_export:forced,single_card:fitResult.only||null,fit:{channels:fit.map((f,c)=>({channel:'RGB'[c],E:f.E,k:f.k,E_bracket:f.E_bracket,E_at_bracket:f.E_at_bracket,method:f.method,rmse_linear:f.rmse_linear,rmse_white_card:f.rmse_white_card,status:quality.channels[c].status,reasons:quality.channels[c].reasons})),overall:quality.overall}}},
+    parameters:{channels:[{channel_index:0,color_name:name,E:U6(E),k:R6(k)}],
+      substrates:[{substrate_idx:0,substrate_id:'white',display_name:'White',C0:U6(C0w)},{substrate_idx:1,substrate_id:'black',display_name:'Black',C0:U6(C0b)}]},
+    fitted_substrates:{white:{C0:U6(C0w)},black:{C0:U6(C0b)}},validation,
+    source:{spec,manifest:{schema_version:'1.0',workflow:'single-stage-kit',material_default:session.material.type,substrate_id:'white',substrate_display_name:'White'}}};
+  const bf=opts.spectral&&!fitResult.only?F.bandFit(session):null;
+  if(bf){
+    const q6=F.RECONSTRUCTION_Q.map(row=>row.map(x=>+x.toFixed(6)));
+    stage.meta.box.bands={schema_version:'1.0',source:'kolvum',experimental:true,centres_nm:[...F.CENTRES],
+      E:U6(bf.E),k:R6(bf.k),C0_white:U6(bf.C0_white),C0_black:U6(bf.C0_black),rmse:R4(bf.rmse),
+      to_linear_rgb:F.RECONSTRUCTION_Q,to_linear_rgb_id:sha256hex(JSON.stringify(q6)),
+      reconstruction:F.RECONSTRUCTION_INFO.version,q_source:qSource(),layer_height_mm:lh};
+  }
+  const mtype=String(session.material.type||'').trim();
+  /* Lumina reads the type from material_type (core/single_stage/material_files.py); without it the library shows
+     "type not specified" unless PLA / PETG happens to be part of the name. */
+  const sw=F.swatchColour(session);
+  const material={schema_version:'1.1',kind:'lumina_stage_a_material',material_name:name,brand,...(mtype?{material_type:mtype}:{}),
+    created_at:now,updated_at:now,stage_a_params_file:'stage_A_parameters.json',
+    fit_summary:{substrate_count:2,channel_count:1,substrates:['white','black'],colors:[name],overall_validation:validation.overall,warnings},
+    material_summary:{sample_count:2*layers.length,per_substrate_sample_count:layers.length,grid_rows:3,grid_cols:3,layer_height_mm:lh,thickness_layers:layers,
+      white_zero_rgb:F.linearToSrgb(C0w).map(v=>Math.round(v*255)),black_zero_rgb:F.linearToSrgb(C0b).map(v=>Math.round(v*255)),
+      estimated_rgb:F.linearToSrgb(E).map(v=>Math.round(v*255)),estimated_k:R6(k),
+      ...(sw?{swatch_hex:sw.hex,swatch_rgb:sw.srgb,swatch_lab:sw.lab.map(v=>+v.toFixed(4))}:{}),
+      fit_samples:{schema_version:'1.0',thickness_mm:S.thickness,white_linear:S.white.map(R6),black_linear:S.black.map(R6)}},
+    source:{spec,box_manifest:{schema_version:'1.0',kind:'lumina_box_gradient_card',sessions:[session.id],white:{card_format:cw.format,variant:cw.variant||'legacy'},black:{card_format:cb.format,variant:cb.variant||'legacy'}}},verification_count:1};
+  /* step 2: optional fluorescence block, only for fluorescent filaments (non-fluorescent exports unchanged) */
+  const flb=fitResult.only?null:F.fluorescenceExportBlock(F.fitFluorescence(session),{layer_height_mm:lh,q_source:qSource()});
+  if(flb)material.fluorescence=flb;
+  let zipName=fileBase(session)+'.zip';
+  if(session.u1){const slug=s=>String(s||'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-|-$/g,'');const tail=session.u1.card_uid?session.u1.card_uid.slice(-6):session.id;
+    zipName=fileBase(session)+'-U1CH'+(session.u1.channel+1)+(session.u1.card_uid?'-'+slug(tail):'')+'.zip';}
+  if(bf)zipName=zipName.replace(/\.zip$/,'-spectral.zip');
+  return {brand,name,material,stage,forced,qualityReasons,zipName,id:session.id,spectral:!!bf};
+}
+/* Spectral export needs both strips (per-band ladders on white and black). */
+const spectralReady=()=>!!(fitResult&&!fitResult.only&&F.bandFit(session));
+async function exportZip(spectral=false){
+  if(!fitResult)return null;
+  const it=luminaItem({spectral});
+  if(it.forced&&!confirm(T('This fit failed quality checks. Sync anyway?\n','此拟合未通过质量检查。仍要同步吗？\n')+it.qualityReasons.join('\n')))return null;
+  const {dir,bytes}=luminaBundleZip({brand:it.brand,name:it.name,material:it.material,stage:it.stage});
+  const res=await importArchiveToLumina(it.zipName,bytes,[it]);
+  return {dir,bytes,zipName:it.zipName,res};
+}
+/* Library: several finished materials in one Lumina bundle (Lumina imports every package in it). */
+async function exportBatch(ids,msg){
+  const keep=session,keepFit=fitResult,items=[],skipped=[];
+  try{for(const id of ids){
+    session=await api('/api/session/'+encodeURIComponent(id));loadAccepted();fitResult=null;
+    const r=computeFit();if(!r.fit){skipped.push((session.material.name||id)+' — '+T('unfinished','未完成'));continue;}
+    items.push(luminaItem());}}
+  finally{session=keep;fitResult=keepFit;if(session)loadAccepted();}
+  const failed=items.filter(x=>x.forced);let use=items;
+  if(failed.length&&!confirm(T(failed.length+' of these failed the fit checks:\n','其中 '+failed.length+' 个未通过拟合检查：\n')+failed.map(x=>x.name).join('\n')+T('\n\nOK = include them, Cancel = leave them out.','\n\n确定 = 一起导出，取消 = 不导出这些。')))use=items.filter(x=>!x.forced);
+  for(const x of items)if(!use.includes(x))skipped.push(x.name+' — '+T('fit failed','拟合未通过'));
+  if(!use.length){msg.innerHTML='<span class="bad">'+T('Nothing to export.','没有可导出的耗材。')+'</span>';return null;}
+  const {dirs,bytes}=luminaBundleZipMulti(use.map(x=>({brand:x.brand,name:x.name,material:x.material,stage:x.stage})));
+  const d=new Date(),pad=n=>String(n).padStart(2,'0'),zipName='kolvum-'+use.length+'-materials-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.zip';
+  const res=await importArchiveToLumina(zipName,bytes,use);
+  if(res&&res.status==='imported'){
+    msg.innerHTML='<span class="ok">'+T('Imported '+use.length+' materials into Lumina.','已将 '+use.length+' 种耗材导入 Lumina 耗材库。')+'</span>'+(skipped.length?'<div class="muted">'+T('Left out: ','未导入：')+esc(skipped.join('; '))+'</div>':'');
+  }else{
+    msg.innerHTML='<span class="warn">'+T('Import cancelled.','已取消导入。')+'</span>';
+  }
+  return {dirs,bytes,zipName,skipped};
+}
+
+/* ---------- U1 / Spoolman ---------- */
+const fin=v=>Number.isFinite(v)?+v:null;
+function fitBandEk(){
+  const cw=F.cardFor(session,'white'),cb=F.cardFor(session,'black');
+  const tw=cw.patches.map(p=>p.thickness_mm),tb=cb.patches.map(p=>p.thickness_mm);
+  const w8=cw.patches.map(p=>patchR8('white',p.id)),b8=cb.patches.map(p=>patchR8('black',p.id));
+  const E=[],k=[];
+  for(let b=0;b<8;b++){if(!w8[0]||!b8[0]){E.push(null);k.push(null);continue;}
+    const wv=w8.map(x=>x?x[b]:w8[0][b]),bv=b8.map(x=>x?x[b]:b8[0][b]);
+    try{const r=F.fitComponent(tw,wv,tb,bv);E.push(fin(+Math.min(1,Math.max(0,r.E)).toFixed(6)));k.push(fin(+r.k.toFixed(6)));}catch{E.push(null);k.push(null);}}
+  return {E,k};
+}
+function buildOpticalProfile(){
+  const {S,E,k,hex}=fitResult,cw=F.cardFor(session,'white'),fde=fitDE(),mean3=a=>fin(+((a[0]+a[1]+a[2])/3).toFixed(4)),sw=F.swatchColour(session);
+  return {rgb_hex:hex.replace(/^#/,'').toUpperCase(),E:U6(E).map(fin),k:R6(k).map(fin),band:fitBandEk(),c0_white:mean3(S.white[0]),c0_black:mean3(S.black[0]),
+    layer_height_mm:fin(cw.layer_height_mm),fit_error:{mean_delta_e:fin(+fde.mean_delta_e.toFixed(4)),max_delta_e:fin(+fde.max_delta_e.toFixed(4))},
+    ...(sw?{swatch_rgb_hex:sw.hex.replace(/^#/,'').toUpperCase(),swatch_lab:sw.lab.map(v=>fin(+v.toFixed(4)))}:{})};
+}
+async function loadIntegrations(){try{intCfg=await api('/api/integrations');}catch{}}
+async function loadU1Channels(){if(!intCfg.u1_host)return null;const r=await proxyCall(()=>api('/api/u1/channels'));u1State=r;return r;}
+async function saveToPrinter(msgEl){
+  if(!session||!session.u1||!fitResult)return;
+  msgEl.textContent=T('Checking U1 channel…','正在核对 U1 通道…');
+  try{
+    let writeChannel=true,spoolOnly=false;
+    const liveRes=await proxyCall(()=>api('/api/u1/channels'));u1State=liveRes;
+    const live=(liveRes.channels||[]).find(c=>c.channel===session.u1.channel),u=session.u1;
+    const changed=u.card_uid?(!live||live.empty||live.card_uid!==u.card_uid)
+      :(!live||live.empty||!!live.card_uid||live.vendor!==u.vendor||live.type!==u.type||(live.subtype||'')!==(u.subtype||'')||(live.rgb_hex||'').toUpperCase()!==(u.rgb_hex||'').toUpperCase());
+    if(changed){if(u.card_uid){writeChannel=false;spoolOnly=true;}
+      else if(!confirm(T('Channel '+(u.channel+1)+' vendor/colour changed since this measurement started — is it still the same spool?','通道 '+(u.channel+1)+' 的厂商或颜色与开始测量时不同——确认仍是同一卷耗材吗？'))){msgEl.innerHTML='<span class="warn">'+T('Not saved (channel changed).','未保存（通道耗材已变化）。')+'</span>';return;}}
+    msgEl.textContent=T('Saving to printer…','正在保存到打印机…');
+    const record={schema:1,source:{device:'Kolvum S1',reconstruction:F.RECONSTRUCTION_INFO.version,session_id:session.id},measured_at:new Date().toISOString(),
+      u1:{channel:u.channel,card_uid:u.card_uid||null,vendor:u.vendor,type:u.type,subtype:u.subtype,rgb_hex:u.rgb_hex},profile:buildOpticalProfile()};
+    const r=await proxyCall(()=>post('/api/u1/profile',{channel:u.channel,card_uid:u.card_uid||'',write_channel:writeChannel,record}));
+    const fmtKeys=(r.keys||[]).map(k=>{const m=/^channels\.(\d+)$/.exec(k);return m?'CH'+(Number(m[1])+1)+' ('+k+')':k;}).join(', ');
+    msgEl.innerHTML='<span class="ok">'+(spoolOnly?T('Channel changed — saved the RFID spool record only: ','通道已换卷，仅保存了 RFID 卷记录：'):T('Saved on the U1: ','已保存到 U1：'))+esc(fmtKeys)+'</span>';
+  }catch(e){msgEl.innerHTML='<span class="bad">'+T('Save to printer failed: ','保存到打印机失败：')+esc(e.message)+'</span>';}
+}
+async function syncToSpoolman(msgEl){
+  if(!session||!fitResult||!intCfg.spoolman_url)return;
+  msgEl.textContent=T('Syncing to Spoolman…','正在同步到 Spoolman…');
+  try{
+    const prof=buildOpticalProfile(),u=session.u1||{};
+    const r=await proxyCall(()=>post('/api/spoolman/sync',{vendor:session.material.brand||u.vendor||'Generic',material:session.material.type||u.type||'PLA',name:session.material.name||session.id,
+      rgb_hex:prof.swatch_rgb_hex||prof.rgb_hex,card_uid:u.card_uid||'',measured_at:new Date().toISOString(),profile:prof,
+      existing_filament_id:(session.spoolman&&session.spoolman.filament_id)||0,existing_spool_id:(session.spoolman&&session.spoolman.spool_id)||0}));
+    session.spoolman={filament_id:r.filament_id,spool_id:r.spool_id};
+    await post('/api/session/'+encodeURIComponent(session.id)+'/meta',{spoolman:session.spoolman});
+    msgEl.innerHTML='<span class="ok">'+T('Synced to Spoolman: ','已同步到 Spoolman：')+'<a href="'+esc(intCfg.spoolman_url)+'/filament/show/'+r.filament_id+'" target="_blank" rel="noopener">filament #'+r.filament_id+' / spool #'+r.spool_id+'</a></span>';
+  }catch(e){msgEl.innerHTML='<span class="bad">'+T('Spoolman sync failed: ','Spoolman 同步失败：')+esc(e.message)+'</span>';}
+}
+
+/* ---------- header / status ---------- */
+function renderHeader(){
+  $('navLibrary').textContent=T('Library','耗材库');$('navMeasure').textContent=T('Measure','测量');$('navDevice').textContent=T('Device','设备');
+  $('langToggle').textContent=lang==='zh'?'English':'中文';
+  const v=route().view;
+  for(const [id,names] of [['navLibrary',['library','result']],['navMeasure',['measure']],['navDevice',['device','wifi']]])$(id).classList.toggle('on',names.includes(v));
+  const h=$('chipHost');
+  if(!dev){h.className='chip bad';h.innerHTML='<span class="dot"></span>'+T('offline','离线');}
+  else if(dev.wifi_connected){h.className='chip ok';h.innerHTML='<span class="dot"></span>'+esc(dev.mdns_host||dev.sta_ip||'Wi-Fi');}
+  else{h.className='chip';h.innerHTML='<span class="dot"></span>'+T('hotspot only','仅热点');}
+  const ws=whiteState(),w=$('chipWhite');
+  w.className='chip'+(ws==='missing'?' warn':ws==='expiring'?' warn':'');
+  w.textContent=ws==='missing'?T('White ref needed','需要白参考'):ws==='unknown'?'…':T('White ref · ','白参考 · ')+ago(dev.white_age_s);
+  const l=$('chipLed');if(dev&&dev.ntc&&dev.led_temp_c!=null){l.classList.remove('hide');l.textContent='LED '+dnum(dev.led_temp_c)+' °C';l.className='chip mono'+(dev.cooling?' warn':'');}else l.classList.add('hide');
+  const b=$('banner');let msg='';
+  if(dev&&dev.supply_sense&&!dev.supply_ok)msg=T('LED supply is low. Use a 5 V ≥ 1 A adapter or a USB 3 port, and a short cable.','LED 供电电压偏低。请使用 5 V ≥ 1 A 的充电头或 USB 3 接口，并换短一些的线。');
+  if(dev&&dev.supply_5v_sense&&!dev.supply_5v_ok)msg=T('5 V USB supply is low. Use a 5 V ≥ 1 A adapter or a USB 3 port, and a short cable.','5 V 供电电压偏低。请使用 5 V ≥ 1 A 的充电头或 USB 3 接口，并换短一些的线。');
+  const pw=dev&&dev.power,pl=pw&&pw.last;
+  if(pl&&pl.reject)msg=T('The supply sagged with the LEDs on (5 V '+dnum(pl.v5_min,2)+' V, LED '+dnum(pl.v10_min,2)+' V); that reading was rejected. Use a 5 V ≥ 1 A adapter or a USB 3 port, and a short cable.','点灯时供电电压掉得太低（5 V 最低 '+dnum(pl.v5_min,2)+' V，LED '+dnum(pl.v10_min,2)+' V），这次读数已作废。请使用 5 V ≥ 1 A 的充电头或 USB 3 接口，并换短一些的线。');
+  else if(pl&&pl.warn)msg=T('The 5 V supply dips to '+dnum(pl.v5_min,2)+' V with the LEDs on. Readings are kept, but a 5 V ≥ 1 A adapter or a USB 3 port is safer.','点灯时 5 V 掉到 '+dnum(pl.v5_min,2)+' V。读数仍保留，但建议换 5 V ≥ 1 A 的充电头或 USB 3 接口。');
+  if(pw&&pw.lost_last_run&&dev.uptime_ms<600000)msg=T('The probe lost power while the LEDs were on (reset: '+pw.reset_reason+'). The USB port probably cannot supply enough current: use a 5 V ≥ 1 A adapter or a USB 3 port.','上次点灯时探头断电重启了（复位原因：'+pw.reset_reason+'）。很可能是 USB 口供电不足：请换 5 V ≥ 1 A 的充电头或 USB 3 接口。');
+  if(dev&&!dev.sensor_ok)msg=T('The colour sensor does not respond. Unplug the probe and plug it in again.','颜色传感器无响应。请拔掉探头电源后重新插上。');
+  b.innerHTML=msg?'<div class="wrap" style="padding-bottom:0"><div class="note bad">'+esc(msg)+'</div></div>':'';
+}
+/* Which Q the fit runs on: the device serves its per-unit Q in place of the built-in one. */
+function qSource(){return __qState==='per-unit'?'per-unit':'built-in';}
+async function pollStatus(){
+  try{dev=await api('/api/status');}catch{dev=null;}
+  if(dev){try{await loadDeviceQ();}catch{}}
+  renderTransportHint();
+  if(dev&&buttonSeen===null)buttonSeen={...dev.button};
+  else if(dev&&buttonSeen&&!busy){const ds=dev.button.short-buttonSeen.short,dl=dev.button.long-buttonSeen.long;buttonSeen={...dev.button};
+    void dl;if(document.hidden&&store.get('fs-bg-ignore',true)!==false)return;if(ds>0&&route().view==='measure'&&session)runStep();else if(ds>0&&route().view==='result'){const b=$('fGo');if(b&&!b.disabled)b.click();}}
+  renderHeader();
+  const r=route();if(!busy&&(r.view==='measure'||r.view==='device'))refreshLive();
+}
+
+/* ---------- router ---------- */
+function route(){const h=(location.hash||'#/library').slice(2).split('/');return {view:h[0]||'library',id:h[1]?decodeURIComponent(h[1]):null};}
+async function go(){
+  const r=route();renderHeader();window.scrollTo(0,0);
+  if(r.view==='wifi')return viewWifi();
+  if(r.view==='device')return viewDevice();
+  if(r.view==='cards')return viewCards();
+  if(r.view==='measure'){if(!F)await loadDeviceQ();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);if(!r.id){session=null;}return viewMeasure();}
+  if(r.view==='result'){if(!F)await loadDeviceQ();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);return viewResult();}
+  return viewLibrary();
+}
+window.addEventListener('hashchange',()=>go().catch(e=>showError(e)));
+function showError(e){$('view').innerHTML='<div class="wrap"><div class="note bad">'+esc(e.message||e)+'</div></div>';}
+async function openSession(id){
+  session=await api('/api/session/'+encodeURIComponent(id));loadAccepted();fitResult=null;lastMsg='';lastReading=null;
+  store.set('lbox-last',id);
+}
+
+/* ---------- library ---------- */
+/* Library summaries are cached in the browser; SUM_V drops them when the fit or its checks change (otherwise a
+   filament keeps showing an old "check" after a firmware update). */
+const SUM_V=3;   /* bump when fit rules change: cached library swatches are recomputed */
+function summaryFor(s){const c=store.get('fs-sum-'+s.id,null);return c&&c.readings===s.readings&&c.v===SUM_V?c:null;}
+function summarize(){
+  const r=computeFit(),cw=F.cardFor(session,'white'),n=F.sessionSamples(session),sw=F.swatchColour(session);
+  const swCnt=((session?.substrates?.swatch||{}).patches?.S1||[]).length;
+  const total=n.count.white.reduce((a,x)=>a+x,0)+n.count.black.reduce((a,x)=>a+x,0)+swCnt;
+  const sum={readings:total,complete:!!r.fit||!!sw,lh:cw?cw.layer_height_mm:3,name:session.material.name,brand:[session.material.brand,session.material.type].filter(Boolean).join(' · '),
+    link:session.u1?'U1 CH'+(session.u1.channel+1)+(session.u1.card_uid?' · RFID':''):session.spoolman&&session.spoolman.filament_id?'Spoolman #'+session.spoolman.filament_id:''};
+  if(r.fit){sum.hex=fitResult.quality.overall==='fail'?null:fitResult.hex;sum.de=+fitDE().mean_delta_e.toFixed(1);sum.fl=fitResult.fluorescent.map(c=>'RGB'[c]).join('');sum.overall=fitResult.quality.overall;}
+  else if(sw){sum.hex=sw.hex;sum.overall='ok';}
+  sum.v=SUM_V;store.set('fs-sum-'+session.id,sum);return sum;
+}
+async function viewLibrary(){
+  const v=$('view');
+  v.innerHTML='<div class="wrap"><div class="cols"><section class="card main" style="padding:0"><div class="row" style="padding:18px 24px;border-bottom:1px solid var(--line2)"><h1 style="font-size:22px">'+T('Filament library','耗材库')+'</h1><span class="muted" id="libCount"></span><span style="flex:1"></span><input id="libSearch" type="search" placeholder="'+T('Search name, brand, type','搜索名称、品牌、材料')+'" aria-label="'+T('Search','搜索')+'" style="width:220px"><button id="libExport" disabled>'+T('Sync to Lumina Material','同步到 Lumina 耗材库')+'</button><button class="primary" id="libNew">+ '+T('Measure new filament','测量新耗材')+'</button></div><div id="libMsg" class="small" style="padding:0 24px"></div><div class="scroll"><table style="min-width:720px"><thead><tr><th style="padding-left:24px;width:28px"><input type="checkbox" id="libAll" aria-label="'+T('Select all finished','全选已完成')+'"></th><th>'+T('Filament','耗材')+'</th><th>'+T('Layer','层高')+'</th><th>'+T('Fit ΔE','拟合 ΔE')+'</th><th>'+T('Optics','光学')+'</th><th>'+T('Linked','关联')+'</th><th>'+T('Status','状态')+'</th></tr></thead><tbody id="libRows"><tr><td colspan="7" class="muted" style="padding:20px 24px">'+T('Loading…','加载中…')+'</td></tr></tbody></table></div></section>'
+   +'<aside class="side stack"><section class="card dark stack"><h2>'+T('How a measurement goes','测量流程')+'</h2><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#C9CDD4"><li>'+T('If asked: probe on the dock, press the key (white reference, lasts 8 h).','如有提示：探头放到停靠座上按一下（校白，8 小时内有效）。')+'</li><li>'+T('White-base strip, P1 → P9, one click per patch.','白底梯度条 P1 → P9，每推一格测一次。')+'</li><li>'+T('Black-base strip, P1 → P9.','黑底梯度条 P1 → P9。')+'</li><li>'+T('Result, then send to Lumina, the U1 or Spoolman.','查看结果，发送到 Lumina、U1 或 Spoolman。')+'</li></ol><p class="muted small" style="margin:0">'+T('One pass per strip. Patches that look off are asked again on their own.','每根梯度条只测一遍；看起来不对的色块会单独补测。')+'</p></section><section class="card stack hide" id="u1Card"></section></aside></div></div>';
+  $('libNew').onclick=()=>{location.hash='#/measure';};
+  try{sessionsList=((await api('/api/sessions')).sessions||[]).filter(s=>!isMaker(s.id));}catch(e){$('libRows').innerHTML='<tr><td colspan="7" class="bad" style="padding:20px 24px">'+esc(e.message)+'</td></tr>';return;}
+  if(!F)try{await loadDeviceQ();}catch{}
+  if(route().view!=='library'||!$('libCount'))return;
+  sessionsList.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  $('libCount').textContent=T(sessionsList.length+' on this probe','本机共 '+sessionsList.length+' 条');
+  const draw=()=>{const q=($('libSearch')||{}).value?.toLowerCase()||'';
+    const rows=sessionsList.filter(s=>{const m=summaryFor(s);return !q||[s.name,s.id,m&&m.brand].join(' ').toLowerCase().includes(q);});
+    $('libRows').innerHTML=rows.length?rows.map(s=>{const m=summaryFor(s)||{};const sw=m.complete?(m.hex?'<span class="sw" style="background:'+m.hex+'"></span>':'<span class="sw unreliable"></span>'):'<span class="sw" style="background:#fff;border-style:dashed"></span>';
+      const opt=!m.complete?'':m.fl?'<span class="badge warn">'+T('Fluorescent','荧光')+' '+esc(m.fl)+'</span>':'<span class="badge">'+T('Normal','正常')+'</span>';
+      const st=!m.complete?'<span class="badge warn">'+T('Unfinished','未完成')+'</span>':m.overall==='fail'?'<span class="badge fail">'+T('Check fit','需检查')+'</span>':'<span class="badge ok">'+T('Ready','可用')+'</span>';
+      return '<tr class="click" data-id="'+esc(s.id)+'" data-done="'+(m.complete?1:0)+'"><td style="padding-left:24px" class="pick"><input type="checkbox" data-pick="'+esc(s.id)+'"'+(picked.has(s.id)?' checked':'')+(m.complete===false||(summaryFor(s)&&!m.complete)?' disabled':'')+' aria-label="'+T('Select','选择')+'"></td><td><div class="row" style="gap:12px;flex-wrap:nowrap">'+sw+'<div><div style="font-weight:600">'+esc(s.name||s.id)+'</div><div class="muted small">'+esc(m.brand||s.id)+'</div></div></div></td><td class="mono">'+(m.lh??'—')+'</td><td class="mono">'+(m.de??'—')+'</td><td>'+opt+'</td><td>'+esc(m.link||'—')+'</td><td>'+st+'</td></tr>';}).join('')
+      :'<tr><td colspan="7" class="muted" style="padding:20px 24px">'+(sessionsList.length?T('Nothing matches.','没有匹配的耗材。'):T('No filaments yet. Measure your first one.','还没有耗材，先测第一卷吧。'))+'</td></tr>';
+    $('libRows').querySelectorAll('tr.click').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.pick'))return;location.hash=(tr.dataset.done==='1'?'#/result/':'#/measure/')+encodeURIComponent(tr.dataset.id);});
+    $('libRows').querySelectorAll('input[data-pick]').forEach(cb=>cb.onchange=()=>{cb.checked?picked.add(cb.dataset.pick):picked.delete(cb.dataset.pick);pickUi();});
+    pickUi();};
+  const picked=new Set();
+  const pickUi=()=>{const b=$('libExport');if(!b)return;b.disabled=!picked.size;b.textContent=T('Sync to Lumina Material','同步到 Lumina 耗材库')+(picked.size?' ('+picked.size+')':'');
+    const boxes=[...$('libRows').querySelectorAll('input[data-pick]:not(:disabled)')];$('libAll').checked=boxes.length>0&&boxes.every(x=>x.checked);};
+  $('libAll').onchange=()=>{$('libRows').querySelectorAll('input[data-pick]:not(:disabled)').forEach(cb=>{cb.checked=$('libAll').checked;cb.checked?picked.add(cb.dataset.pick):picked.delete(cb.dataset.pick);});pickUi();};
+  $('libExport').onclick=async()=>{if(!picked.size)return;const b=$('libExport');b.disabled=true;$('libMsg').innerHTML='<span class="muted">'+T('Building the bundle…','正在打包……')+'</span>';
+    try{await exportBatch(sessionsList.map(x=>x.id).filter(id=>picked.has(id)),$('libMsg'));}catch(e){$('libMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}pickUi();};
+  $('libSearch').oninput=draw;draw();
+  if(!dev)await pollStatus();
+  if(dev&&dev.auto_summarize){
+    const keep=session;
+    for(const s of sessionsList){if(summaryFor(s)||route().view!=='library'||!(dev&&dev.auto_summarize))continue;
+      try{session=await api('/api/session/'+encodeURIComponent(s.id));loadAccepted();summarize();draw();}catch{}}
+    session=keep;fitResult=null;
+  }
+  renderU1Card();
+}
+async function renderU1Card(){
+  const c=$('u1Card');if(!c)return;
+  if(!intCfg.u1_host){c.classList.add('hide');return;}
+  c.classList.remove('hide');
+  c.innerHTML='<div class="row"><h2>Snapmaker U1</h2><span class="muted small" id="u1State">…</span><span style="flex:1"></span><button id="u1Ref">'+T('Refresh','刷新')+'</button></div><div id="u1List" class="muted small">'+T('Reading channels…','正在读取通道…')+'</div>';
+  $('u1Ref').onclick=renderU1Card;
+  try{const r=await loadU1Channels();if(!$('u1List'))return;
+    $('u1State').innerHTML=r.printing?'<span class="warn">'+T('printing','打印中')+'</span>':'<span class="ok">'+T('ready','就绪')+'</span>';
+    $('u1List').innerHTML=(r.channels||[]).map(ch=>'<div class="row" style="padding:10px 0;border-top:1px solid var(--line2);flex-wrap:nowrap"><span class="mono muted" style="width:38px">CH'+(ch.channel+1)+'</span><span class="sw" style="width:22px;height:22px;border-radius:50%;background:#'+esc(ch.rgb_hex)+'"></span><div style="flex:1;min-width:0;color:var(--ink)"><div style="font-weight:600">'+(ch.empty?T('Empty','空'):esc([ch.vendor,ch.type,ch.subtype].filter(x=>x&&x!=='NONE').join(' ')))+'</div><div class="muted small">'+(ch.empty?'':ch.card_uid?'RFID':T('set by hand','手动设置'))+'</div></div>'+(ch.empty?'':'<button class="link" data-ch="'+ch.channel+'">'+T('Measure','测量')+'</button>')+'</div>').join('');
+    $('u1List').querySelectorAll('button[data-ch]').forEach(b=>b.onclick=()=>{store.set('fs-pick-ch',+b.dataset.ch);location.hash='#/measure';});
+  }catch(e){if($('u1List'))$('u1List').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}
+}
+
+/* ---------- measure ---------- */
+async function viewMeasure(){if(!session)return viewNewSession();renderMeasure();}
+async function viewNewSession(){
+  const v=$('view');
+  let open=[];try{open=((await api('/api/sessions')).sessions||[]).filter(s=>!isMaker(s.id)).filter(s=>{const m=summaryFor(s);return !m||!m.complete;}).sort((a,b)=>String(b.id).localeCompare(String(a.id))).slice(0,6);}catch{}
+  v.innerHTML='<div class="wrap"><div class="cols"><section class="card main stack"><h1>'+T('Measure a new filament','测量新耗材')+'</h1>'
+   +'<div class="row hide" id="u1Row"><label class="stack" style="gap:6px;flex:1;min-width:260px"><span class="muted small">'+T('From the U1 (optional)','从 U1 选择（可选）')+'</span><select id="u1Ch"><option value="">'+T('— not linked —','— 不关联 —')+'</option></select></label><span id="u1Prev" class="small" style="align-self:flex-end;padding-bottom:10px"></span></div>'
+   +'<div class="row"><label class="stack" style="gap:6px;flex:2;min-width:220px"><span class="muted small">'+T('Name','名称')+'</span><input id="fName" placeholder="'+T('e.g. Matte PLA Magenta','例如：哑光 PLA 品红')+'"></label><label class="stack" style="gap:6px;flex:1;min-width:140px"><span class="muted small">'+T('Brand','品牌')+'</span><input id="fBrand"></label><label class="stack" style="gap:6px;width:120px"><span class="muted small">'+T('Material','材料')+'</span><input id="fType" value="PLA"></label></div>'
+   +'<div class="row"><label class="stack" style="gap:6px;width:160px"><span class="muted small">'+T('Layer height','层高')+'</span><select id="fLh"><option value="0.04">0.04 mm</option><option value="0.08">0.08 mm</option><option value="lumina03">'+T('Lumina strip v0.3 (hand-held)','Lumina 官方梯度条 v0.3（手持）')+'</option></select></label><div class="stack" style="gap:6px;flex:1;min-width:300px"><span class="muted small">'+T('Colour','颜色')+'</span><div class="seg" role="radiogroup" id="fKind"><button type="button" data-k="colour" aria-pressed="true">'+T('Coloured','彩色')+'</button><button type="button" data-k="white" aria-pressed="false">'+T('White','白色')+'</button><button type="button" data-k="black" aria-pressed="false">'+T('Black','黑色')+'</button><button type="button" data-k="swatch" aria-pressed="false">'+T('Swatch only','仅本色块')+'</button></div></div></div>'
+   +'<span class="muted small" id="fHelp"></span>'
+   +'<div class="row"><button class="primary big" id="fStart">'+T('Start measuring','开始测量')+'</button><span id="fMsg" class="small"></span></div></section>'
+   +'<aside class="side stack"><section class="card stack"><h2>'+T('Unfinished','未完成的测量')+'</h2><div id="openList" class="stack" style="gap:0">'+(open.length?open.map(s=>'<a href="#/measure/'+encodeURIComponent(s.id)+'" style="padding:10px 0;border-top:1px solid var(--line2);text-decoration:none;color:var(--ink)"><b>'+esc(s.name||s.id)+'</b><div class="muted small">'+esc(s.id)+' · '+(s.readings??'?')+T(' readings',' 条读数')+'</div></a>').join(''):'<span class="muted small">'+T('None.','没有。')+'</span>')+'</div></section></aside></div></div>';
+  /* remembered from the last filament */
+  const oldPreset=store.get('fs-preset',null);
+  $('fLh').value=String(store.get('fs-lh',oldPreset&&/08$/.test(oldPreset)?0.08:0.04));if(!$('fLh').value)$('fLh').value='0.04';
+  $('fBrand').value=store.get('fs-last-brand','');$('fType').value=store.get('fs-last-type','PLA')||'PLA';
+  let kind='colour';
+  const help={colour:T('Both strips: white base, then black base.','测两根：白底条，再测黑底条。'),white:T('Only the black-base strip.','只测黑底条。'),black:T('Only the white-base strip.','只测白底条。'),swatch:T('Only the 3 mm solid swatch (S1).','只测 3 mm 本色块（S1）。')};
+  const setKind=k=>{kind=k;$('fKind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('fHelp').textContent=T('Print the strips at the layer height you print with. ','梯度条用你平时打印的层高打印。')+help[k];};
+  $('fKind').querySelectorAll('button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));setKind('colour');
+  if(intCfg.u1_host){$('u1Row').classList.remove('hide');
+    try{const r=await loadU1Channels();const sel=$('u1Ch');if(!sel)return;
+      sel.innerHTML='<option value="">'+T('— not linked —','— 不关联 —')+'</option>'+(r.channels||[]).map(c=>'<option value="'+c.channel+'"'+(c.empty?' disabled':'')+'>CH'+(c.channel+1)+' · '+(c.empty?T('empty','空'):esc([c.vendor,c.type,c.subtype].filter(x=>x&&x!=='NONE').join(' '))+(c.card_uid?' · RFID':''))+'</option>').join('');
+      const pick=store.get('fs-pick-ch',null);store.del('fs-pick-ch');if(pick!=null){sel.value=String(pick);sel.onchange&&sel.onchange();}
+    }catch(e){$('u1Prev').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}
+    $('u1Ch').onchange=async()=>{const ch=u1State.channels.find(c=>String(c.channel)===$('u1Ch').value);$('u1Prev').innerHTML='';if(!ch)return;
+      if(!$('fName').value)$('fName').value=[ch.vendor,ch.type,ch.subtype].filter(x=>x&&x!=='NONE').join(' ');
+      if(ch.vendor&&ch.vendor!=='NONE')$('fBrand').value=ch.vendor;if(ch.type&&ch.type!=='NONE')$('fType').value=ch.type;
+      try{const q='channel='+ch.channel+(ch.card_uid?'&card_uid='+encodeURIComponent(ch.card_uid):'');const r=await proxyCall(()=>api('/api/u1/profile?'+q));
+        const chMatch=r.channel_record&&r.channel_record.u1&&r.channel_record.u1.card_uid===ch.card_uid;
+        const rec=ch.card_uid?(r.spool_record||(chMatch?r.channel_record:null)):r.channel_record;
+        if(!rec){$('u1Prev').innerHTML='<span class="muted">'+T('Not measured before.','此前未测量过。')+'</span>';return;}
+        let warn='';if(!ch.card_uid&&rec.u1){const ru=rec.u1;if(ru.vendor!==ch.vendor||ru.type!==ch.type||(ru.subtype||'')!==(ch.subtype||'')||(ru.rgb_hex||'').toUpperCase()!==(ch.rgb_hex||'').toUpperCase())warn=' <span class="badge warn">'+T('May be a different spool','可能不是同一卷')+'</span>';}
+        $('u1Prev').innerHTML=(rec.profile&&rec.profile.rgb_hex?'<span class="sw" style="width:18px;height:18px;vertical-align:middle;background:#'+esc(rec.profile.rgb_hex)+'"></span> ':'')+'<span class="ok">'+T('Measured before on ','上次测量于 ')+esc(String(rec.measured_at||'?').slice(0,10))+'</span>'+warn;
+      }catch(e){$('u1Prev').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  }
+  $('fStart').onclick=async()=>{
+    const ch=$('u1Ch')&&$('u1Ch').value!==''?u1State.channels.find(c=>String(c.channel)===$('u1Ch').value):null;
+    const name=$('fName').value.trim(),brand=$('fBrand').value.trim(),type=$('fType').value.trim();
+    if(!name){$('fMsg').innerHTML='<span class="bad">'+T('Enter a name first.','请先输入名称。')+'</span>';return;}
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'material';
+    const id=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'-'+slug;
+    const official=$('fLh').value==='lumina03',lh=+$('fLh').value===0.08?.08:.04;store.set('fs-lh',official?'lumina03':lh);store.set('fs-last-brand',brand);store.set('fs-last-type',type);
+    const card=kind==='swatch'?{swatch:swatchManifest()}:official?{white:luminaStripManifest(),black:luminaStripManifest(),swatch:swatchManifest()}:{white:stripManifest(lh),black:stripManifest(lh),swatch:swatchManifest()};
+    const payload={id,material:{name,brand,type},card,repeats:1};
+    if(ch)payload.u1={channel:ch.channel,card_uid:ch.card_uid||null,vendor:ch.vendor,type:ch.type,subtype:ch.subtype,rgb_hex:ch.rgb_hex,read_at:new Date().toISOString()};
+    $('fStart').disabled=true;
+    try{await post('/api/session',payload);if(kind!=='colour')store.set('fs-only-'+id,kind==='white'?'black':'white');location.hash='#/measure/'+encodeURIComponent(id);}
+    catch(e){$('fMsg').innerHTML='<span class="bad">'+T('Could not start: ','无法开始：')+esc(e.message)+'</span>';$('fStart').disabled=false;}
+  };
+}
+function stepper(){
+  const ws=whiteState(),cards=cardsToMeasure(),pw=cardProgress('white'),pb=cardProgress('black'),done=!currentStep();
+  if(cards.length===1&&cards[0]==='swatch'){
+    const ps=cardProgress('swatch');
+    return '<ol class="steps">'+[{label:T('Filament','耗材'),state:'done',sub:'✓'},{label:subName('swatch'),state:ps.done===ps.total?'done':'cur',sub:ps.done+' / '+ps.total},{label:T('Result','结果'),state:done?'cur':'',sub:''}].map(x=>'<li class="'+x.state+'"><b>'+esc(x.label)+'</b><div class="small muted">'+esc(x.sub)+'</div></li>').join('')+'</ol>';
+  }
+  const wDone=cards.includes('white')?pw.done===pw.total:true,bDone=cards.includes('black')?pb.done===pb.total:true;
+  const items=[
+    {label:T('Filament','耗材'),state:'done',sub:'✓'},
+    {label:subName('white'),state:!cards.includes('white')?'done':wDone?'done':'cur',sub:cards.includes('white')?pw.done+' / '+pw.total:T('skipped','跳过')},
+    {label:subName('black'),state:!cards.includes('black')?'done':bDone?'done':(wDone?'cur':''),sub:cards.includes('black')?pb.done+' / '+pb.total:T('skipped','跳过')},
+    {label:T('Result','结果'),state:done?'cur':'',sub:''}];
+  return '<ol class="steps" style="--n:'+items.length+'" aria-label=""'+T('Steps','步骤')+'">'+items.map((s,i)=>'<li class="'+s.state+'"><span>'+(i+1)+(s.sub?' · '+esc(s.sub):'')+'</span><b>'+esc(s.label)+'</b></li>').join('')+'</ol>';
+}
+function renderMeasure(){
+  const v=$('view'),m=session.material,step=currentStep();
+  const meta=[m.brand,m.type,session.u1?'U1 CH'+(session.u1.channel+1)+(session.u1.card_uid?' (RFID)':''):'',F.cardFor(session,'white').layer_height_mm+' / '+F.cardFor(session,'black').layer_height_mm+' mm'].filter(Boolean).join(' · ');
+  let body='';
+  /* sessions created before the white/black choice moved to the new-filament form */
+  if(store.get('fs-bw-'+session.id,0)&&!store.get(onlyKey(),null)&&!cardsToMeasure().some(x=>cardProgress(x).done)){
+    body='<section class="card stack"><h2>'+T('Which filament?','哪种耗材？')+'</h2><div class="row"><button class="primary big" id="bwWhite">'+T('White filament','白色耗材')+'</button><button class="primary big" id="bwBlack">'+T('Black filament','黑色耗材')+'</button></div></section>';
+  }else{
+    const sub=step?step.substrate:cardsToMeasure()[0];
+    const orderIssues=step?[]:measureOrderIssues();
+    body='<div class="cols"><section class="card main stack"><div class="row" style="align-items:baseline"><h2>'+esc(subName(sub))+'</h2><span class="muted">'+T('chamfered end first · face up','倒角端先进 · 正面朝上')+'</span><span style="flex:1"></span>'+skipLinks(sub)+'</div>'
+      +'<div class="scroll">'+stripHtml(sub,step,orderIssues)+'</div>'
+      +(step?'':cardsToMeasure().filter(x=>x!==sub).map(x=>'<h2 style="margin-top:8px">'+esc(subName(x))+'</h2><div class="scroll">'+stripHtml(x,null,orderIssues)+'</div>').join(''))
+      +(sub!=='swatch'&&!cardsToMeasure().includes('swatch')?'<h2 style="margin-top:8px">'+esc(subName('swatch'))+' <span class="muted small" style="font-weight:400">'+T('(optional, 3 mm pure filament)','（可选，3 mm 纯色）')+'</span></h2><div class="scroll">'+stripHtml('swatch',null,orderIssues)+'</div>':'')
+      +'<span class="muted small">'+T('Click any patch to see its readings, measure it again or drop a bad reading.','点击任一色块可以查看读数、重测，或删掉一次不好的读数。')+'</span>'
+      +instrHtml(step,orderIssues)+flagNote(sub,step)+msgBox()+'</section>'
+      +'<aside class="side stack"><section class="card stack" id="live"></section><section class="card stack"><h2>'+T('Next','接下来')+'</h2><p style="margin:0;color:var(--text2)">'+nextText(step)+'</p></section></aside></div>';
+  }
+  v.innerHTML='<div class="wrap stack" style="gap:18px"><div class="row" style="align-items:baseline"><h1>'+esc(m.name||session.id)+'</h1><span class="muted">'+esc(meta)+'</span><span style="flex:1"></span><a href="#/library" class="small">'+T('Back to library','返回耗材库')+'</a></div>'+stepper()+body+'</div>';
+  bindMeasure(step);refreshLive();
+}
+function skipLinks(sub){
+  if(!singlePass())return '';const cards=cardsToMeasure(),p=cardProgress(sub);
+  if(sub==='white'&&p.done===0&&cards.length===2)return '<button class="link small" id="onlyBlack">'+T('White or very light filament? Black strip only','白色或很浅的耗材？只测黑底条')+'</button>';
+  if(sub==='black'&&cardProgress('black').done===0&&cardProgress('white').done===cardProgress('white').total&&cards.length===2)return '<button class="link small" id="onlyWhite">'+T('Black or very dark filament? Skip the black strip','黑色或很深的耗材？跳过黑底条')+'</button>';
+  return '';
+}
+function measureOrderIssues(){
+  if(!session)return [];
+  const S=F.sessionSamples(session);
+  const emptyCard=sub=>S.count[sub].every(n=>n===0);
+  if(emptyCard('white')||emptyCard('black'))return [];
+  const fl=F.fluorescentChannels(S.white,S.sd.white);
+  const bands8={white:F.sessionWhite8(session),black:F.cardFor(session,'black').patches.map(p=>F.patchR8(session,'black',p.id))};
+  return F.orderOutliers(S.white,S.black,S.sd,fl,bands8).map(o=>({...o,pid:S.ids[o.patch_index]||('P'+(o.patch_index+1))}));
+}
+function stripHtml(sub,step,issues=[]){
+  const ps=patchesOf(sub),flags=singlePass()?flagsFor(sub):{};
+  return '<div class="strip" style="--n:'+ps.length+'">'+ps.map(p=>{const rgb=patchRgb(sub,p.id),rs=readings(sub,p.id),st=F.patchStatus(rs,session);
+    const isNext=step&&step.substrate===sub&&step.patch===p.id;
+    const orderFlag=!isNext&&issues.find(o=>o.substrate===sub&&o.pid===p.id);
+    let tag='',cls='';
+    if(isNext){tag='<span class="tag next">'+T('next','下一个')+'</span>';}
+    else if(orderFlag){tag='<span class="tag remeasure">'+T('Re-measure','重测')+'</span>';}
+    else if(flags[p.id]&&rs.length<2&&!accepted.has(sub+':'+p.id)||['retake','outlier','unstable'].includes(st.state)&&!accepted.has(sub+':'+p.id))tag='<span class="tag check">'+T('check','需复查')+'</span>';
+    else if(rs.length)tag='<span class="tag">'+T('done','完成')+'</span>';
+    const bg=rgb?'background:'+F.rgbHex(rgb):'';
+    return '<button type="button" class="patch'+(rgb?'':' empty')+(isNext?' target':'')+'" style="'+bg+'" data-sub="'+sub+'" data-pid="'+p.id+'" aria-label="'+p.id+'"><span class="pid">'+p.id+'</span>'+tag+'</button>';}).join('')+'</div>';
+}
+function instrHtml(step,issues=[]){
+  const ws=whiteState();
+  if(step&&(ws==='missing'||ws==='unknown'))return '<div class="instr"><div class="big-id">W</div><div style="flex:1;min-width:240px"><div class="what">'+T('Probe on the white dock, press the key','探头放到白色停靠座上，按一下按键')+'</div><div class="muted">'+T('White reference, about 2 s. Then '+step.patch+'.','校白，约 2 秒，然后测 '+step.patch+'。')+'</div></div><div class="row"><button class="primary big" id="go"'+(dev&&dev.sensor_ok?'':' disabled')+'>'+T('Calibrate white','校白')+'</button></div></div>';
+  if(!step){
+    if(issues.length){
+      const first=issues[0],subLabel=first.substrate==='white'?T('White','白底'):T('Black','黑底');
+      return '<div class="instr" style="background:var(--warnBg)"><div class="big-id" style="background:var(--badFg)">!</div><div style="flex:1;min-width:240px"><div class="what">'+T(`Re-measure ${subLabel} ${first.pid}`,`请重测 ${subLabel} ${first.pid}`)+'</div><div class="muted">'+T(`Click the red-badged patch above (${subLabel} ${first.pid}) to re-measure it.`,`点击上方标有红色“重测”的色块（${subLabel} ${first.pid}）重新测量。`)+'</div></div><a class="primary" href="#/result/'+encodeURIComponent(session.id)+'" style="display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600">'+T('See result','查看结果')+'</a></div>';
+    }
+    return '<div class="instr" style="background:var(--okBg)"><div class="big-id" style="background:var(--teal)">✓</div><div style="flex:1;min-width:240px"><div class="what">'+T('Done — both strips are measured','完成——梯度条已全部测完')+'</div><div class="muted">'+T('Open the result to check it and send it on.','打开结果页检查并发送。')+'</div></div><a class="primary" href="#/result/'+encodeURIComponent(session.id)+'" style="display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600">'+T('See result','查看结果')+'</a></div>';
+  }
+  const p=step.patch,th=step.thickness_mm!=null?step.thickness_mm.toFixed(2)+' mm · '+step.layers+T(' layers',' 层'):'';
+  let what,how,btn;
+  if(step.action==='discard'){what=T('Readings of '+p+' disagree','色块 '+p+' 的读数不一致');how=T('Reading '+(step.status.outlier+1)+' is the odd one out.','第 '+(step.status.outlier+1)+' 次读数偏离较大。');btn='<button class="primary big" id="go">'+T('Drop reading '+(step.status.outlier+1),'丢弃第 '+(step.status.outlier+1)+' 次读数')+'</button>';}
+  else if(step.action==='decide'){what=T(p+' still reads differently each time','色块 '+p+' 每次读数仍不同');how=T('Check the patch surface and that the strip clicked in, then keep the readings or clear the patch.','检查色块表面、确认梯度条卡到位，然后保留读数或清空重测。');btn='<button id="acc">'+T('Keep these readings','保留这些读数')+'</button> <button id="clr">'+T('Clear this patch','清空此色块')+'</button>';}
+  else if(step.reading===1&&step.substrate==='swatch'){what=T('Insert the solid swatch (3 mm pure filament), then press the key','放入本色块（3 mm 纯色），然后按按键');how=T('S1 · 3.00 mm pure filament, chamfered end first.','S1 · 3.00 mm 纯色块，倒角端先进。');btn='<button class="primary big" id="go">'+T('Measure ','测量 ')+p+'</button>';}
+  else if(step.reading===1&&handHeld()){what=p==='P1'?T('Hold the probe flat on the bare end of the strip (no colour patch), then press the key','探头平放在梯度条没有色块的一端（裸底），然后按按键'):T('Hold the probe flat on the '+step.thickness_mm+' mm patch, centred, then press the key','探头平放在 '+step.thickness_mm+' mm 色块正中，然后按按键');how=T('Lumina strip v0.3: no detents, centre the port on the 20 mm patch by eye. ','Lumina 官方梯度条：没有卡位，目测把测量孔对准 20 mm 色块中心。')+th;btn='<button class="primary big" id="go">'+T('Measure ','测量 ')+p+'</button>';}
+  else if(step.reading===1){what=p==='P1'?T('Insert the strip until the first click, then press the key','把梯度条推进到第一次卡位，然后按按键'):T('Push the strip one click, then press the key','把梯度条推进一格，然后按按键');how=(p==='P1'?T('P1 is the bare substrate. ','P1 是裸露的基底。'):'')+th+T(' · or press Space here.',' · 也可以按空格键。');btn='<button class="primary big" id="go">'+T('Measure ','测量 ')+p+'</button>';}
+  else{what=T('Measure '+p+' again','重新测量 '+p);how=(handHeld()?T('Put the probe back on '+p+', centred, then press the key. ','探头重新放到 '+p+' 正中，然后按按键。'):T('Pull the strip back to '+p+' until it clicks, then press the key. ','把梯度条拉回到 '+p+' 并卡到位，然后按按键。'))+(step.why==='leak'?T('The last reading saw stray light.','上次读数有漏光。'):step.why==='trend'?T('It did not fit between its neighbours.','它与相邻色块的趋势不一致。'):T('The readings so far disagree.','目前的读数不一致。'));btn='<button class="primary big" id="go">'+T('Measure ','测量 ')+p+'</button>'+(step.reading===2&&singlePass()?' <button id="acc">'+T('It is fine, keep it','没问题，保留')+'</button>':'');}
+  return '<div class="instr"><div class="big-id">'+esc(p)+'</div><div style="flex:1;min-width:240px"><div class="what">'+esc(what)+'</div><div class="muted">'+esc(how)+'</div></div><div class="row">'+btn+'</div></div>';
+}
+function flagNote(sub,step){
+  if(!singlePass())return '';const flags=flagsFor(sub),ids=Object.keys(flags).filter(id=>readings(sub,id).length<2&&!accepted.has(sub+':'+id)&&!(step&&step.patch===id&&step.reading===2));
+  if(!ids.length||(step&&step.reading===1&&cardProgress(sub).done<3))return '';
+  return '<div class="note" role="status">⚠ '+esc(T(ids.join(', ')+' did not fit the trend of its neighbours — the strip may not have clicked in. '+(step&&step.reading===1?'It will be asked again after P9.':''),ids.join('、')+' 与相邻色块的趋势不一致——梯度条可能没卡到位。'+(step&&step.reading===1?'测完 P9 后会再请你补测。':'')))+'</div>';
+}
+function nextText(step){
+  if(!step)return T('Check the result and send it to Lumina, the U1 or Spoolman.','检查结果并发送到 Lumina、U1 或 Spoolman。');
+  const cards=cardsToMeasure();
+  if(step.substrate==='white'&&cards.includes('black'))return T('After the white-base strip, swap to the black-base strip.','白底条测完后，换黑底条。');
+  return T('After this strip the result opens.','这根梯度条测完后进入结果页。');
+}
+function msgBox(){return lastMsg?'<div class="small" id="msg">'+lastMsg+'</div>':'';}
+function bindMeasure(step){
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn;};
+  on('go',()=>runStep());
+  on('acc',()=>{if(step){accepted.add(step.substrate+':'+step.patch);saveAccepted();renderMeasure();}});
+  on('clr',async()=>{for(let i=readings(step.substrate,step.patch).length-1;i>=0;i--)await discard(step.substrate,step.patch,i);renderMeasure();});
+  on('onlyBlack',()=>{store.set(onlyKey(),'black');renderMeasure();});
+  on('bwWhite',()=>{store.set(onlyKey(),'black');renderMeasure();});
+  on('bwBlack',()=>{store.set(onlyKey(),'white');renderMeasure();});
+  on('onlyWhite',()=>{store.set(onlyKey(),'white');renderMeasure();});
+  document.querySelectorAll('.patch').forEach(b=>b.onclick=()=>showPatch(b.dataset.sub,b.dataset.pid));
+}
+function showPatch(sub,pid){
+  const rs=readings(sub,pid);
+  const h=rs.length?'<table><thead><tr><th>#</th><th>'+T('Colour','颜色')+'</th><th>'+T('White ref','白参考')+'</th><th></th></tr></thead><tbody>'+rs.map((r,i)=>{const v=F.spectrumToLinearRgb(F.entryR8(r,session));return '<tr><td>'+(i+1)+'</td><td><span class="sw" style="width:20px;height:20px;vertical-align:middle;background:'+F.rgbHex(v)+'"></span> <span class="mono">'+F.rgbHex(v)+'</span>'+(r.leak?' <span class="badge warn">leak</span>':'')+'</td><td class="muted">#'+(r.white_id??'?')+'</td><td><button data-i="'+i+'">'+T('Discard','丢弃')+'</button></td></tr>';}).join('')+'</tbody></table>':'<span class="muted">'+T('No readings yet.','还没有读数。')+'</span>';
+  const live=$('live');if(!live)return;
+  live.innerHTML='<div class="row"><h2>'+esc(subName(sub))+' · '+pid+'</h2><span style="flex:1"></span><button id="pMeasure" class="primary">'+T('Measure ','测量 ')+pid+'</button><button id="pClose">'+T('Close','关闭')+'</button></div>'+h;
+  $('pClose').onclick=()=>refreshLive(true);
+  $('pMeasure').onclick=()=>measure(sub,pid);
+  live.querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{await discard(sub,pid,+b.dataset.i);renderMeasure();showPatch(sub,pid);});
+}
+let liveLocked=false;
+function refreshLive(force){
+  const live=$('live');if(!live||(liveLocked&&!force))return;
+  if(force)liveLocked=false;
+  if(live.querySelector('#pClose')&&!force)return;
+  const r=lastReading,bc=['#6A4BD8','#3D5AFE','#2B8BD8','#00B3A4','#5DBB4A','#E0B200','#F07A2E','#E0442F'];
+  let bars='<span class="muted small">'+T('No reading yet in this visit.','本次还没有读数。')+'</span>';
+  if(r){const v=F.entryR8(r.entry,session),mx=Math.max(0.05,...v);bars='<div class="bars">'+v.map((x,i)=>'<div><i style="height:'+Math.max(2,Math.round(100*Math.max(0,x)/mx))+'%;background:'+bc[i]+'"></i><span>F'+(i+1)+'</span></div>').join('')+'</div>';}
+  const kv=[];
+  if(r&&r.entry.sd&&r.entry.lit){const idx=[0,1,2,3,6,7,8,9];const rel=Math.max(...idx.map(c=>(r.entry.sd[c]||0)/Math.max(1,(r.entry.lit[c]-r.entry.dark[c]))));kv.push([T('Noise','噪声'),(rel*100).toFixed(1)+' % · '+(rel<0.01?T('good','良好'):T('high','偏高'))]);}
+  if(r)kv.push([T('Light leak','漏光'),r.entry.leak?T('yes — check the seal','有——检查密封'):T('none','无')]);
+  if(dev&&dev.ntc)kv.push(['LED',dnum(dev.led_temp_c)+' °C'+(dev.supply_sense&&dev.supply_v!=null?' · '+dnum(dev.supply_v,2)+' V':'')]);
+  live.innerHTML='<h2>'+T('Live signal','实时信号')+(r?' · '+esc(r.patch):'')+'</h2>'+bars+(kv.length?'<dl class="kv small">'+kv.map(([k,x])=>'<dt>'+esc(k)+'</dt><dd>'+esc(x)+'</dd>').join('')+'</dl>':'');
+}
+async function calibrate(){
+  if(busy)return;busy=true;lastMsg='<span class="muted">'+T('Measuring the white reference…','正在测量白参考……')+'</span>';if(route().view==='measure'&&session)renderMeasure();
+  const sel=$('wRef'),ref=sel?sel.value:'dock';
+  const body=ref==='grey'?{ref:'grey',rho:0.93}:ref==='strip'?{ref:'strip',rho:(dev&&dev.rho_strip)||0.74}:{ref:'dock'};
+  try{await post('/api/cal',body);lastMsg='<span class="ok">'+T('White reference taken.','白参考已完成。')+'</span>';}
+  catch(e){lastMsg='<span class="bad">'+T('White reference failed: ','白参考失败：')+esc(e.message)+'</span>';}
+  busy=false;await pollStatus();if(route().view==='measure'&&session)renderMeasure();
+}
+async function runStep(){
+  if(busy||!session)return;
+  const ws=whiteState();if(ws==='missing'||ws==='unknown')return calibrate();
+  const step=currentStep();if(!step)return;
+  if(step.action==='discard')return discard(step.substrate,step.patch,step.status.outlier).then(renderMeasure);
+  if(step.action==='measure')return measure(step.substrate,step.patch);
+}
+async function measure(sub,pid){
+  if(busy)return;busy=true;lastMsg='<span class="muted">'+T('Measuring ','正在测量 ')+pid+T('… keep the probe still','……请保持探头不动')+'</span>';const m=$('msg');if(m)m.innerHTML=lastMsg;else renderMeasure();
+  const g=$('go');if(g)g.disabled=true;
+  try{const x=await post('/api/session/'+encodeURIComponent(session.id)+'/measure',{substrate:sub,patch:pid});
+    if(!session.substrates[sub])session.substrates[sub]={patches:{}};
+    if(!session.substrates[sub].patches[pid])session.substrates[sub].patches[pid]=[];
+    session.substrates[sub].patches[pid].push(x.entry);while(session.substrates[sub].patches[pid].length>F.MAX_READINGS)session.substrates[sub].patches[pid].shift();
+    lastReading={patch:subName(sub)+' '+pid,entry:x.entry};lastMsg='';store.del('fs-sum-'+session.id);
+  }catch(e){if(e.code==='NOTFOUND'){busy=false;session=null;location.hash='#/library';return;}lastMsg='<span class="bad">'+(e.code==='POWER'?T('The supply sagged with the LEDs on; this reading was rejected. See the note at the top.','点灯时供电不足，这次读数已作废，见页面顶部提示。'):e.code==='WHITESTALE'||e.code==='NOWHITE'?T('The white reference expired. Take it again; readings so far are kept.','白参考已过期。请重新取白参考；已有读数会保留。'):T('Measure failed: ','测量失败：')+esc(e.message))+'</span>';}
+  busy=false;await pollStatus();renderMeasure();
+  if(!currentStep()&&computeFit().fit){summarize();}
+}
+async function discard(sub,pid,index){
+  busy=true;
+  try{await post('/api/session/'+encodeURIComponent(session.id)+'/discard',{substrate:sub,patch:pid,index});session.substrates[sub].patches[pid].splice(index<0?readings(sub,pid).length+index:index,1);store.del('fs-sum-'+session.id);}
+  catch(e){lastMsg='<span class="bad">'+T('Discard failed: ','丢弃失败：')+esc(e.message)+'</span>';}
+  busy=false;fitResult=null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space'&&e.code!=='Enter')return;
+  if(['INPUT','SELECT','TEXTAREA','BUTTON','A'].includes(document.activeElement.tagName))return;
+  const b=$('go');if(b&&!b.disabled&&!busy){e.preventDefault();b.click();}
+});
+
+/* ---------- result ---------- */
+function bandChart(){
+  const cw=patchesOf('white'),cb=patchesOf('black');
+  const lines=[[patchR8('white',cw[cw.length-1].id),'#3D5AFE',T('thickest, on white','最厚 · 白底')],[patchR8('black',cb[cb.length-1].id),'#121417',T('thickest, on black','最厚 · 黑底')]].filter(x=>x[0]);
+  if(!lines.length)return '';
+  const W=760,H=220,x0=52,x1=W-16,y0=14,y1=H-34,C=[415,445,480,515,555,590,630,680],X=w=>x0+(w-400)/(700-400)*(x1-x0),ymax=Math.max(0.2,...lines.flatMap(l=>l[0]))*1.1,Y=v=>y1-(Math.max(0,v)/ymax)*(y1-y0);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="'+T('Reflectance in the eight sensor bands','8 个传感器波段的反射率')+'"><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="#FAFAFB"/>';
+  for(let i=0;i<=4;i++){const v=ymax*i/4;s+='<path d="M'+x0+' '+Y(v)+'H'+x1+'" stroke="#E8EAED"/><text x="'+(x0-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#555B66">'+v.toFixed(2)+'</text>';}
+  C.forEach((w,i)=>{s+='<text x="'+X(w)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#555B66">F'+(i+1)+'</text>';});
+  s+='<text x="'+x0+'" y="'+(H-1)+'" font-size="11" fill="#555B66">400 nm</text><text x="'+x1+'" y="'+(H-1)+'" text-anchor="end" font-size="11" fill="#555B66">700 nm</text>';
+  for(const [v,c] of lines){s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+v.map((y,i)=>X(C[i])+','+Y(y)).join(' ')+'"/>'+v.map((y,i)=>'<circle cx="'+X(C[i])+'" cy="'+Y(y)+'" r="4" fill="'+c+'"/>').join('');}
+  return s+'</svg><div class="row small muted">'+lines.map(l=>'<span><span style="display:inline-block;width:14px;height:3px;background:'+l[1]+';vertical-align:middle"></span> '+esc(l[2])+'</span>').join('')+'</div>';
+}
+/* Rename a filament on the device (POST /api/session/<id>/meta). Fixes a wrong name instead of matching it by alias. */
+function bindRename(){const b=$('rRename');if(!b)return;b.onclick=async()=>{
+  const old=session.material.name||'',name=(prompt(T('Filament name','耗材名称'),old)||'').trim().slice(0,64);if(!name||name===old)return;
+  b.disabled=true;try{const r=await post('/api/session/'+encodeURIComponent(session.id)+'/meta',{material:{name}});
+    session.material=Object.assign({},session.material,r.material||{name});store.del('fs-sum-'+session.id);
+    const it=sessionsList.find(x=>x.id===session.id);if(it)it.name=session.material.name;viewResult();}
+  catch(e){alert(e.message);}finally{b.disabled=false;}};}
+function viewResult(){
+  const v=$('view');if(!session){location.hash='#/library';return;}
+  const r=computeFit(),m=session.material,sw=F.swatchColour(session),cw=F.cardFor(session,'white');
+  const head=(swHex,badges)=>'<div class="row" style="gap:20px"><span class="sw'+(swHex?'':' unreliable')+'" style="width:84px;height:84px;border-radius:16px;'+(swHex?'background:'+swHex:'')+'"></span><div class="stack" style="gap:4px;flex:1;min-width:260px"><a href="#/library" class="small" style="text-decoration:none">← '+T('Library','耗材库')+'</a><div class="row" style="gap:10px;flex-wrap:nowrap"><h1>'+esc(m.name||session.id)+'</h1><button id="rRename" type="button" class="small" style="height:28px;padding:0 10px">'+T('Rename','改名')+'</button></div><span class="muted">'+esc([m.brand,m.type,cw?cw.layer_height_mm+' mm':'3 mm',session.u1?'U1 CH'+(session.u1.channel+1)+(session.u1.card_uid?' (RFID '+session.u1.card_uid+')':''):''].filter(Boolean).join(' · '))+'</span></div><div class="row">'+badges+'</div></div>';
+  if(!r.fit){
+    if(sw){
+      summarize();
+      v.innerHTML='<div class="wrap stack" style="gap:20px">'+head(sw.hex,'<span class="badge">'+T('Solid swatch 3 mm','本色块 3 mm')+'</span>')
+        +'<section class="card stack" style="max-width:460px"><h2>'+T('Colour','颜色')+'</h2><div class="row"><span class="sw" style="width:56px;height:56px;background:'+sw.hex+'"></span><div><div class="mono" style="font-size:18px">'+sw.hex+'</div><div class="muted small">'+T('Solid swatch 3 mm · Lab ','本色块 3 mm · Lab ')+sw.lab.map(x=>x.toFixed(1)).join(', ')+'</div></div></div><div class="row"><button id="rRaw">'+T('Raw data (.json)','原始数据（.json）')+'</button><a href="#/measure/'+encodeURIComponent(session.id)+'" class="small">'+T('Re-measure patches','补测色块')+'</a><button id="rDel" class="link small" style="color:var(--badFg)">'+T('Delete','删除')+'</button></div></section></div>';
+      $('rRaw').onclick=exportRaw;
+      $('rDel').onclick=async()=>{if(!confirm(T('Delete '+(m.name||session.id)+' and all its readings?','删除 '+(m.name||session.id)+' 及其全部读数？')))return;await api('/api/session/'+encodeURIComponent(session.id),{method:'DELETE'});store.del('fs-sum-'+session.id);session=null;location.hash='#/library';};
+      bindRename();return;
+    }
+    v.innerHTML='<div class="wrap stack">'+head(null,'<span class="badge warn">'+T('Unfinished','未完成')+'</span>')+'<div class="note info">'+T('Still to measure: ','还需测量：')+esc(r.missing.slice(0,8).join(', '))+(r.missing.length>8?', …':'')+' <a href="#/measure/'+encodeURIComponent(session.id)+'">'+T('Continue measuring','继续测量')+'</a></div></div>';bindRename();return;
+  }
+  summarize();
+  const fr=fitResult,failed=fr.quality.overall==='fail',fde=fitDE(),lh=F.cardFor(session,'white').layer_height_mm;
+  const ov=fr.quality.overall,badge='<span class="badge '+(ov==='fail'?'fail':ov==='warn'?'warn':'ok')+'">'+T('Fit ΔE ','拟合 ΔE ')+fde.mean_delta_e.toFixed(1)+' · '+(ov==='fail'?T('check','需检查'):ov==='warn'?T('fair','一般'):T('good','良好'))+'</span>'+(fr.fluorescent.length?' <span class="badge warn">'+T('Fluorescent','荧光')+' '+fr.fluorescent.map(c=>'RGB'[c]).join('')+'</span>':'')+(fr.only?' <span class="badge">'+T('One strip','单条')+'</span>':'');
+  const tl=fr.k.map(x=>Math.exp(-x*lh));
+  const S=fr.S,tw=Array.isArray(S.thickness)?S.thickness:S.thickness.white,tb=Array.isArray(S.thickness)?S.thickness:S.thickness.black;
+  const de=S.ids.map((id,i)=>{const mw=[0,1,2].map(c=>F.modelValue(fr.fit[c].E,fr.fit[c].k,fr.fit[c].C0_white,tw[i])),mb=[0,1,2].map(c=>F.modelValue(fr.fit[c].E,fr.fit[c].k,fr.fit[c].C0_black,tb[i]));return [F.deltaE00Rgb(fr.white[i],mw),F.deltaE00Rgb(fr.black[i],mb)];});
+  const cls=x=>x>2?' class="bad"':x>1?' class="warn"':'';
+  const notes=fr.warnings.map(warnText);
+  if(fr.hump&&fr.hump.length)notes.push(T(fr.hump.map(c=>'RGB'[c]).join('')+' reads above the bare base on the white strip, but no sensor band does: this is how a saturated red / orange converts to sRGB, not fluorescence. That channel is fitted from the black strip; nothing to do.',fr.hump.map(c=>'RGB'[c]).join('')+' 在白底条上高过裸底板，但传感器各波段都没有高过——这是饱和红、橙色换算到 sRGB 的效果，不是荧光。这个通道改用黑底条拟合，不用处理。'));
+  if(fr.quality.overall==='fail'){const failing=['E_hard_limit','rmse_over_0.05','fewer_than_2_finite_points'],seen=new Set();
+    fr.quality.channels.forEach((q,c)=>q.reasons.filter(x=>failing.includes(x)).forEach(x=>{if(!seen.has(x)){seen.add(x);notes.unshift(T('Needs checking ('+'RGB'[c]+'): ','需检查（'+'RGB'[c]+'）：')+reasonText(x));}}));}if(fr.only)notes.unshift(fr.only==='black'?T('Black strip only: the white base is taken as the filament itself.','只测了黑底条：白底按耗材本身处理。'):T('White strip only: the black base is taken as the filament itself.','只测了白底条：黑底按耗材本身处理。'));
+  fr.quality.channels.forEach((q,c)=>{if(q.reasons.includes('channel_dark'))notes.push(T('RGB'[c]+' ≈ 0: the filament has almost no '+['red','green','blue'][c]+' — the colour is more saturated than sRGB can show, so E is 0. This is a real result, not a failed fit.','RGB'[c]+' ≈ 0：耗材几乎不含'+['红','绿','蓝'][c]+'色——颜色比 sRGB 能表示的更饱和，所以 E 为 0。这是真实结果，不是拟合失败。'));
+    if(q.reasons.includes('channel_bright'))notes.push(T('RGB'[c]+' > 1: this fluorescent filament sends back more '+['red','green','blue'][c]+' than a white (it reads '+fr.black[fr.black.length-1][c].toFixed(2)+' at '+maxT()+' mm on black). E is capped at 1 because Lumina cannot go higher. Real result, not a failed fit.','RGB'[c]+' > 1：这种荧光耗材发回的'+['红','绿','蓝'][c]+'光比白板还多（黑底 '+maxT()+' mm 处读数 '+fr.black[fr.black.length-1][c].toFixed(2)+'）。Lumina 的 E 最高只能到 1，所以封顶为 1。这是真实结果，不是拟合失败。'));
+    if(q.reasons.includes('k_from_bands'))notes.push(T('RGB'[c]+': this saturated colour reads below zero in '+'RGB'[c]+' on some patches, so k comes from the sensor bands (k '+fr.fit[c].k.toFixed(1)+' instead of '+fr.fit[c].k_joint.toFixed(1)+'). Thin layers of it let more '+['red','green','blue'][c]+' through than the RGB numbers suggest.','RGB'[c]+'：这种饱和色在部分色块上 '+'RGB'[c]+' 读数低于 0，所以 k 改由传感器波段求得（k '+fr.fit[c].k.toFixed(1)+'，原为 '+fr.fit[c].k_joint.toFixed(1)+'）。薄层透过的'+['红','绿','蓝'][c]+'光比 RGB 数字看上去的多。'));
+    if(q.reasons.includes('out_of_gamut'))notes.push(T('RGB'[c]+': this colour is more saturated than sRGB can show, so the '+'RGB'[c]+' fit can only approximate it. Thick areas print as predicted; thin layers can be a little off.','RGB'[c]+'：这个颜色比 sRGB 能表示的更饱和，'+'RGB'[c]+' 只能近似拟合。厚的地方颜色准确，薄层会有一点偏差。'));});
+  const swDe=sw?F.deltaE00Rgb(fr.E.map(x=>Math.min(1,Math.max(0,x))),sw.linear.map(x=>Math.min(1,Math.max(0,x)))):null;
+  if(sw&&swDe>3)notes.push(T('Still translucent at 3 mm: the solid swatch reading is affected by the track floor; use the fitted E (ΔE00 '+swDe.toFixed(1)+').','3 mm 仍透光：本色块读数受滑轨底面影响，以拟合的 E 为准（ΔE00 '+swDe.toFixed(1)+'）。'));
+  v.innerHTML='<div class="wrap stack" style="gap:20px">'+head(failed?null:fr.hex,badge)+'<div class="cols"><div class="main stack" style="gap:20px"><div class="cols">'
+   +'<section class="card stack" style="flex:1 1 340px"><h2>'+T('Lumina parameters','Lumina 参数')+'</h2><table class="mono"><thead><tr><th></th><th>E</th><th>k (1/mm)</th><th>'+T('per layer','单层透光')+'</th><th>'+T('fit','拟合')+'</th></tr></thead><tbody>'+[0,1,2].map(c=>'<tr><td>'+'RGB'[c]+'</td><td>'+fr.E[c].toFixed(4)+'</td><td>'+fr.k[c].toFixed(2)+'</td><td>'+(tl[c]*100).toFixed(1)+' %</td><td><span class="badge '+fr.quality.channels[c].status+'">'+statusText(fr.quality.channels[c].status)+'</span></td></tr>').join('')+'</tbody></table><span class="muted small">'+T('C0 white ','C0 白 ')+F.rgbHex(S.white[0])+' · '+T('black ','黑 ')+F.rgbHex(S.black[0])+' · '+esc(F.RECONSTRUCTION_INFO.version)+'</span>'+(fr.quality.channels.some(q=>q.reasons.length)?'<details><summary class="small muted" style="cursor:pointer">'+T('Why','原因')+'</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">'+fr.quality.channels.flatMap((q,c)=>q.reasons.map(x=>'<li>'+'RGB'[c]+'：'+esc(reasonText(x))+'</li>')).join('')+'</ul></details>':'')+'</section>'
+   +'<section class="card stack" style="flex:1 1 340px"><h2>'+T('Colour','颜色')+'</h2><div class="row"><span class="sw'+(failed?' unreliable':'')+'" style="width:56px;height:56px;'+(failed?'':'background:'+fr.hex)+'"></span><div><div class="mono" style="font-size:18px">'+(failed?T('unreliable','不可靠'):fr.hex)+'</div><div class="muted small">'+T('own colour E, sRGB','耗材本色 E（sRGB）')+'</div></div></div>'+(sw?'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+sw.hex+'"></span><span>'+T('Solid swatch 3 mm ','本色块 3 mm ')+'<span class="mono">'+sw.hex+'</span> · Lab '+sw.lab.map(x=>x.toFixed(1)).join(', ')+' · ΔE00 '+swDe.toFixed(1)+'</span></div>':'')+'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+F.rgbHex(S.white[S.white.length-1])+'"></span>'+T('thickest on white ','最厚 · 白底 ')+F.rgbHex(S.white[S.white.length-1])+'</div><div class="row small"><span class="sw" style="width:22px;height:22px;background:'+F.rgbHex(S.black[S.black.length-1])+'"></span>'+T('thickest on black ','最厚 · 黑底 ')+F.rgbHex(S.black[S.black.length-1])+'</div>'+((nom=>nom?'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+nom.hex+'"></span>'+T(nom.en+' nominal ',nom.zh+'标称 ')+esc(nom.name)+' '+nom.hex+(failed?'':' · ΔE00 '+F.deltaE00Rgb(fr.E.map(x=>Math.min(1,Math.max(0,x))),hexToLinear(nom.hex)).toFixed(1))+'</div><span class="muted small">'+T('From '+nom.en+'\'s colour table (a published value, not a measurement); a rough check only.','来自'+nom.zh+'官方色值表（宣传值，不是测量值），只作粗略对照。')+'</span>':'')(brandNominal(m)))+'</section></div>'
+   +'<section class="card stack"><div class="row" style="align-items:baseline"><h2>'+T('Reflectance by band','分波段反射率')+'</h2><span class="muted small">'+T('the eight sensor bands, 415–680 nm','传感器 8 个波段，415–680 nm')+'</span></div>'+bandChart()+'</section>'
+   +fluoCardHtml()
+   +'<section class="card stack"><h2>'+T('Model vs. measured, per patch (ΔE00)','逐色块模型与实测对比（ΔE00）')+'</h2><div class="scroll"><table style="min-width:620px"><thead><tr><th></th>'+S.ids.map(id=>'<th class="mono">'+id+'</th>').join('')+'</tr></thead><tbody><tr><td>'+T('White base','白底')+'</td>'+de.map(x=>'<td'+cls(x[0])+'>'+x[0].toFixed(2)+'</td>').join('')+'</tr><tr><td>'+T('Black base','黑底')+'</td>'+de.map(x=>'<td'+cls(x[1])+'>'+x[1].toFixed(2)+'</td>').join('')+'</tr></tbody></table></div></section></div>'
+   +'<aside class="side stack" style="gap:20px"><section class="card dark stack"><h2>'+T('Send to','发送到')+'</h2><button class="primary big" id="rZip">'+T('Sync to Lumina Material','同步到 Lumina 耗材库')+'</button>'+(spectralReady()?'<button class="big" id="rZipS" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Sync spectral data to Lumina','同步光谱数据到 Lumina 耗材库')+' <span class="badge warn">'+T('experimental','实验性功能')+'</span></button><span class="small" style="color:#9AA0A8">'+T('Same material plus E/k per sensor band (F1–F8). Today\'s Lumina imports it like the normal download and ignores the band data; only the band-stacking build of Lumina uses it.','与上面的材料相同，另附每个传感器波段（F1–F8）的 E/k。现在的 Lumina 会像普通下载一样导入并忽略波段数据；只有波段叠色版 Lumina 会用到它。')+'</span>':'')+(session.u1&&intCfg.u1_host?'<button class="big" id="rU1" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Save to U1 · CH','保存到 U1 · CH')+(session.u1.channel+1)+'</button>':'')+(intCfg.spoolman_url?'<button class="big" id="rSm" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Sync to Spoolman','同步到 Spoolman')+'</button>':'')+'<div id="rMsg" class="small muted"></div></section>'
+   +'<section class="card stack"><h2>'+T('Notes','说明')+'</h2>'+(notes.length?'<ul style="margin:0;padding-left:18px;color:var(--text2)" class="stack small">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<span class="ok small">'+T('No warnings.','没有警告。')+'</span>')+'<div class="row"><button id="rRaw">'+T('Raw data (.json)','原始数据（.json）')+'</button><a href="#/measure/'+encodeURIComponent(session.id)+'" class="small">'+T('Re-measure patches','补测色块')+'</a><button id="rDel" class="link small" style="color:var(--badFg)">'+T('Delete','删除')+'</button></div></section></aside></div></div>';
+  const msg=$('rMsg');
+  $('rZip').onclick=async()=>{const b=$('rZip');b.disabled=true;msg.innerHTML='<span class="muted">'+T('Syncing to Lumina…','正在同步到 Lumina……')+'</span>';try{const z=await exportZip();if(z&&z.res&&z.res.status==='imported'){msg.innerHTML='<span style="color:#7FE0D5">'+T('Synced to Lumina: ','已同步到 Lumina 耗材库：')+esc(z.dir)+'</span>';}else if(z){msg.innerHTML='<span class="warn">'+T('Sync cancelled.','已取消同步。')+'</span>';}else{msg.innerHTML='';}}catch(e){msg.innerHTML='<span style="color:#FF9A90">'+esc(e.message)+'</span>';}finally{b.disabled=false;}};
+  if($('rZipS'))$('rZipS').onclick=async()=>{const b=$('rZipS');b.disabled=true;msg.innerHTML='<span class="muted">'+T('Syncing to Lumina…','正在同步到 Lumina……')+'</span>';try{const z=await exportZip(true);if(z&&z.res&&z.res.status==='imported'){msg.innerHTML='<span style="color:#7FE0D5">'+T('Synced to Lumina with experimental spectral data: ','已同步到 Lumina 耗材库（含实验性光谱数据）：')+esc(z.dir)+'</span>';}else if(z){msg.innerHTML='<span class="warn">'+T('Sync cancelled.','已取消同步。')+'</span>';}else{msg.innerHTML='';}}catch(e){msg.innerHTML='<span style="color:#FF9A90">'+esc(e.message)+'</span>';}finally{b.disabled=false;}};
+  if($('rU1'))$('rU1').onclick=()=>saveToPrinter(msg);
+  if($('rSm'))$('rSm').onclick=()=>syncToSpoolman(msg);
+  $('rRaw').onclick=exportRaw;
+  bindRename();
+  bindFluo();
+  $('rDel').onclick=async()=>{if(!confirm(T('Delete '+(m.name||session.id)+' and all its readings?','删除 '+(m.name||session.id)+' 及其全部读数？')))return;await api('/api/session/'+encodeURIComponent(session.id),{method:'DELETE'});store.del('fs-sum-'+session.id);session=null;location.hash='#/library';};
+}
+
+/* ---------- fluorescence pass (V6 red B + UV A; measured and shown, not applied to the export yet) ---------- */
+let fluoFocus=null;
+function fluoAnalysis(sub='white'){return F.fluoBands(session,sub);}
+const fluoSubs=()=>['white','black'].filter(sub=>F.cardFor(session,sub).patches.some(p=>readings(sub,p.id).length));
+/* The red + UV reading of the white reference is taken with every white calibration (firmware after 0.9.0). While the white is
+   unchanged the pass reuses it and skips the dock; the session still stores the reading it used. */
+const dockStored=()=>!!(dev&&dev.fluo_dock_white_id&&dev.fluo_dock_white_id===dev.white_id&&!dev.white_stale);
+function fluoNext(){const fl=session.fluo||{};if(fluoFocus)return fluoFocus;if(!fl.white&&!dockStored())return 'DOCK';
+  for(const sub of fluoSubs()){const got=(sub==='black'?fl.black_patches:fl.patches)||{},p=F.cardFor(session,sub).patches.find(p=>!got[p.id]);if(p)return sub+':'+p.id;}
+  return null;}
+function fluoTableHtml(an){
+  const f3=x=>x==null||!isFinite(x)?'—':x.toFixed(3),v=an.valid,cols=[7,8,9].map(c=>({c,n:'F'+(c-1)}));
+  return '<div class="scroll"><table class="mono small" data-fsub="'+an.sub+'"><thead><tr><th>'+T('Patch','色块')+'</th>'+cols.map(x=>'<th>R '+x.n+' W / '+T('red','红')+'</th>').join('')+cols.map(x=>'<th>e '+x.n+'</th>').join('')+'<th>'+T('UV shape','UV 形状')+' F6:F7:F8</th></tr></thead><tbody>'
+    +an.rows.map(r=>{const key=an.sub+':'+r.id;return '<tr data-fredo="'+key+'" title="'+T('Click to re-measure','点击重测')+'" style="cursor:pointer'+(fluoFocus===key?';outline:2px solid #FFD36B':'')+'"><td>'+r.id+(r.sat?' ⚠':'')+'</td>'+cols.map(x=>'<td>'+(v.includes(x.c)?f3(r.RW[x.c])+' / '+f3(r.RB[x.c]):'<span class="muted">'+f3(r.RW[x.c])+' / —</span>')+'</td>').join('')+cols.map(x=>{const est=v.includes(x.c)?null:r.uv_ok?r.e8[x.c-2]:null,val=v.includes(x.c)?r.e[x.c]:est;return '<td'+(val>0.03?' class="warn"':'')+'>'+(v.includes(x.c)?f3(r.e[x.c]):est!=null?'≈'+f3(est):'—')+'</td>';}).join('')+'<td>'+(r.ashape?r.ashape.map(x=>x.toFixed(2)).join(' : '):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+let fluoOpenFor=null;
+const fluoControl=()=>!(fitResult&&fitResult.fluorescent.length)&&!session.fluo;
+function fluoCardHtml(){
+  if(dev&&dev.fluo===false)return '';
+  if(fluoControl()&&fluoOpenFor!==session.id)return '<section class="card stack" id="fluoCard"><div class="row" style="align-items:baseline"><h2>'+T('Fluorescence (red + UV)','荧光测量（红光 + UV）')+'</h2><span class="badge">'+T('not fluorescent','未检测到荧光')+'</span><span style="flex:1"></span><button id="fOpen">'+T('Measure as a control','作为对照测量')+'</button></div><span class="muted small">'+T('Optional. On a non-fluorescent filament the emission should come out ≈ 0; what it shows instead is the measurement error (it sets the error floor). Both strips, about 3 s per patch (the dock reading comes from the white calibration).','可选。不荧光的耗材测出的荧光应该 ≈ 0，测出来的偏差就是测量误差（用来定误差底）。测两根梯度条，每个色块约 3 秒（停靠座读数在校白时已测好）。')+'</span></section>';
+  const nx=fluoNext(),an=fluoAnalysis('white'),ab=fluoAnalysis('black');
+  let h='<section class="card stack" id="fluoCard"><div class="row" style="align-items:baseline"><h2>'+T('Fluorescence (red + UV)','荧光测量（红光 + UV）')+'</h2>'+(fitResult&&!fitResult.fluorescent.length?'<span class="badge">'+T('control','对照')+'</span>':'')+'<span class="muted small">'+T('white-base, then black-base strip · shown only, the export is not changed yet','先白底条，再黑底条 · 仅显示，暂不改变导出值')+'</span></div>';
+  if(nx){const dock=nx==='DOCK',[sub,pid]=dock?[null,null]:nx.split(':');
+    h+='<div class="instr"><div class="big-id">'+(dock?'W':esc(pid))+'</div><div style="flex:1;min-width:240px"><div class="what">'+(dock?T('Probe on the white dock, then press the key','探头放到白色停靠座上，然后按按键'):sub==='black'?T('Black-base strip at '+pid+', then press the key','黑底梯度条推到 '+pid+'，然后按按键'):T('White-base strip at '+pid+', then press the key','白底梯度条推到 '+pid+'，然后按按键'))+'</div><div class="muted small">'+(dock?T('Red + UV on the dock. Normally taken with the white reference; needed here because the probe has none for the current white. The W white reference stays as it is.','停靠座上的红光 + UV 参考。平时校白时已顺带测好；当前白参考没有这份读数，所以这里补测一次。原来的白参考不变。'):T('Red, then UV, about 3 s.','依次点亮红光和 UV，约 3 秒。'))+(fluoFocus?' · '+T('re-measure, replaces the old reading','重测，替换旧读数'):'')+'</div></div><button class="primary big" id="fGo">'+T('Measure','测量')+'</button>'+(fluoFocus?'<button id="fCancel">'+T('Cancel','取消')+'</button>':'')+'</div>';}
+  const chk=F.fluoStripCheck(session);
+  if(chk.white==='swapped'&&chk.black==='swapped')h+='<div class="note" role="status">⚠ '+T('The two strips were measured the wrong way round: the white-base data reads like the black base and vice versa.','两根梯度条测反了：白底的数据读起来是黑底，黑底的读起来是白底。')+' <button id="fSwap">'+T('Swap white / black data','交换白底 / 黑底数据')+'</button></div>';
+  else if(chk.white==='swapped'||chk.black==='swapped')h+='<div class="note" role="status">⚠ '+(chk.white==='swapped'?T('The white-base P1 reads like the black base: put in the white-base strip and measure P1 again.','白底 P1 读起来像黑底：请换成白底梯度条，重测 P1。'):T('The black-base P1 reads like the white base: put in the black-base strip and measure P1 again.','黑底 P1 读起来像白底：请换成黑底梯度条，重测 P1。'))+'</div>';
+  if(an.rows.length||ab.rows.length){
+    const v=(an.rows.length?an:ab).valid;
+    if(an.rows.length)h+='<h3 style="margin:0;font-size:15px">'+T('White-base strip','白底梯度条')+'</h3>'+fluoTableHtml(an);
+    if(ab.rows.length)h+='<h3 style="margin:0;font-size:15px">'+T('Black-base strip','黑底梯度条')+'</h3>'+fluoTableHtml(ab);
+    h+='<span class="muted small">'+T('R under the W white vs. under red (true reflectance'+(an.scaled?', scaled so P1 of the white strip, the bare base, agrees':'')+'). e = W − red = light the dye emits, in reflectance units. Bands the red LED does not reach (F6'+(v.includes(9)?'':', F8')+'; F5 too, not shown) are estimated as e F7 × the UV emission shape (≈), after removing the base’s own UV signal (brighteners) seen through the layer.','R：白光下 / 红光下（真实反射率'+(an.scaled?'，已按白底条 P1 裸底板对齐':'')+'）。e = 白光 − 红光 = 染料发出的光（反射率单位）。红光照不到的波段（F6'+(v.includes(9)?'':'、F8')+'；还有未显示的 F5）按 e F7 × UV 发射形状推算（≈），UV 形状已扣除透过色层的底板自身 UV 信号（增白剂）。')+' '+T('Click a row to re-measure it.','点击一行可以重测。')+'</span>';
+    h+=fluoModelHtml();
+  }else if(an.white)h+='<span class="muted small">'+T('Red reference taken. Next: the white-base strip from P1.','红光参考已取。下一步：白底梯度条从 P1 开始。')+'</span>';
+  else h+='<span class="muted small">'+T('Fluorescence was detected from the strip. This pass lights the red LED (true reflectance in F6–F8, no excitation) and the UV LED (emission only) on each patch of both strips, so the emission can be separated from the colour.','从梯度条读数中检测到荧光。这一步在两根梯度条的每个色块上分别点亮红光（F6–F8 的真实反射率，不激发荧光）和 UV（只有发射光），把荧光和本色分开。')+'</span>';
+  return h+'<div id="fMsg" class="small"></div></section>';
+}
+function fluoModelHtml(){
+  if(!fitResult||fitResult.only)return '';
+  const m=F.fitFluorescence(session);
+  if(m.status!=='ok')return '';
+  const fr=fitResult,f4=x=>x.toFixed(4),em=m.emission,eb=m.emission_black,md=m.emission_model&&m.emission_model.a!=null?m.emission_model:null,bnd=e=>e.a_at_bound==='hi'?'≥ ':e.a_at_bound==='lo'?'≤ ':'',aTxt=e=>e.a==null?'—':bnd(e)+e.a.toFixed(1)+' /mm';
+  const perUnit=qSource()==='per-unit';
+  const why={black_carries_emission:T('the thickest patch on white is now darker than on black (','白底最厚色块现在比黑底更暗（')+'%'+T('): the black strip still carries emission',')：黑底条仍带荧光'),
+    black_pass_missing:T('no red + UV pass on the black strip yet: the black ladder is used as measured, so E_true still contains its emission','黑底条还没做红光 + UV：黑底按原始读数用，E_true 里仍含黑底的荧光'),
+    brightener_unscaled:T('only one W strip: the base UV signal is subtracted in full, not scaled by the layer','只有一根 W 梯度条：底板 UV 信号按全量扣除，没有按色层透光缩放'),
+    uv_weak:T('UV signal weak on % patches (white / black): no UV-estimated bands there, red bands only — expected for a non-fluorescent filament','% 个色块（白底 / 黑底）UV 信号弱：这些色块不推算 UV 波段，只用红光波段——不荧光的耗材本来就这样'),
+    a_at_bound_hi:T('white base: emission saturated after the first layer, a is a lower bound (fine at this layer height)','白底：第一层后荧光已饱和，a 只是下限（在这个层高下够用）'),
+    a_black_at_bound_hi:T('black base: a is a lower bound','黑底：a 只是下限'),a_at_bound_lo:T('a at its lower limit','a 落在下限'),a_black_at_bound_lo:T('black base: a at its lower limit','黑底：a 落在下限')};
+  const notes=m.warnings.map(x=>{const [k,ch]=x.split(':');return (why[k]||x).replace('%',ch||'');});
+  return '<div class="stack" style="gap:8px;margin-top:6px"><h3 style="margin:0;font-size:15px">'+T('Emission model','荧光模型')+' <span class="badge '+(m.fluorescent?'warn':'ok')+'">'+(m.fluorescent?T('fluorescent','荧光'):T('below 3 × error floor','低于 3 倍误差底'))+'</span>'+(m.fluorescent_bands.length?' <span class="muted small">'+T('bands ','波段 ')+m.fluorescent_bands.join(' ')+'</span>':'')+'</h3>'
+   +'<div class="scroll"><table class="mono small"><thead><tr><th></th><th>E (W)</th><th>k (W)</th><th>E_true</th><th>k_true</th><th>'+T('e_inf white','e_inf 白底')+'</th><th>'+T('e_inf black','e_inf 黑底')+'</th></tr></thead><tbody>'
+   +[0,1,2].map(c=>'<tr><td>'+'RGB'[c]+'</td><td>'+f4(fr.E[c])+'</td><td>'+fr.k[c].toFixed(2)+'</td><td>'+f4(m.E_true[c])+'</td><td>'+m.k_true[c].toFixed(2)+'</td><td>'+f4(md?md.e_inf_white[c]:em.e_inf[c])+'</td><td>'+(md?f4(md.e_inf_black[c]):eb?f4(eb.e_inf[c]):'—')+'</td></tr>').join('')+'</tbody></table></div>'
+   +(md?'<span class="muted small mono">'+T('stack model (both ladders, what Lumina uses): a = ','叠层模型（两根梯度条一起拟合，Lumina 用这组）：a = ')+aTxt(md)+' · rmse '+md.rmse.toFixed(4)+(md.black_target==='colour_residual'?T(' · black from the ladder (no black red + UV pass)',' · 黑底取自梯度条（黑底没做红光 + UV）'):'')+'</span>':'')
+   +'<span class="muted small mono">'+(md?T('measured per strip: ','逐条实测：')+'e_inf,R '+T('white','白底')+' '+f4(em.e_inf[0])+(eb?' / '+T('black','黑底')+' '+f4(eb.e_inf[0]):'')+' · ':'')+'a '+T('white','白底')+' = '+aTxt(em)+(eb?' · a '+T('black','黑底')+' = '+aTxt(eb)+' · e_inf,R '+T('black / white','黑/白')+' = '+(m.black_over_white==null?'—':m.black_over_white.toFixed(2)):'')+' · a / k_true,G = '+(m.a_over_kG==null?'—':m.a_over_kG.toFixed(2))+' · e(t) rmse '+em.rmse.toFixed(4)+' · '+T('fit ','拟合 ')+m.quality.overall+' · '+T('error floor ','误差底 ')+m.error_floor[0]+' ('+T('provisional','暂定')+')</span>'
+   +'<span class="muted small mono">'+T('red calibration ','红光标定 ')+(m.bands.red_cal==='two-point'?T('two-point (white + black P1), offset ','两点（白底 + 黑底 P1），偏移 ')+(m.bands.red_offset[8]||0).toFixed(3):T('one-point (white P1)','单点（白底 P1）'))+' · Q '+esc(m.q)+' ('+(perUnit?T('per-unit','本机 Q'):T('built-in','内置'))+')</span>'
+   +(m.fluorescent?'<span class="small"><span class="badge ok">'+T('in the export','随导出')+'</span> '+T('The Lumina ZIP carries this as an extra "fluorescence" block in material.json; E/k stay as they are, so today\'s Lumina reads the material exactly as before.','Lumina ZIP 会在 material.json 里附带一个 "fluorescence" 块；E/k 不变，现在的 Lumina 读到的材料和以前完全一样。')+'</span>':'')
+   +'<span class="muted small">'+T('E (W) / k (W) are what the export contains today (unchanged). E_true / k_true: both strips with their measured emission removed, joint fit. e_inf white / black, a: the stack model Lumina runs (per layer, e_inf interpolated by the colour under the layer), fitted to both ladders; the per-strip curves are shown for reference. Calibrate at the layer height you print with: a only has to be right at multiples of it.','E (W) / k (W) 是现在导出的值（不变）。E_true / k_true：两根梯度条都扣除实测荧光后联合拟合。e_inf 白底 / 黑底、a：Lumina 实际运行的叠层模型（逐层计算，e_inf 按这一层下面的颜色插值），用两根梯度条一起拟合；逐条实测曲线仅供参考。请用你打印的层高校准：a 只需在该层高的整数倍上准确。')+'</span>'
+   +(notes.length?'<ul class="small" style="margin:0;padding-left:18px">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</div>';
+}
+function bindFluo(){
+  const card=$('fluoCard');if(!card)return;
+  if($('fOpen'))$('fOpen').onclick=()=>{fluoOpenFor=session.id;rerenderFluo();};
+  if($('fSwap'))$('fSwap').onclick=async()=>{if(busy)return;busy=true;try{const x=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo_swap',{});session.fluo=x.fluo;}catch(e){$('fMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}busy=false;rerenderFluo();};
+  if($('fGo'))$('fGo').onclick=async()=>{if(busy)return;busy=true;$('fGo').disabled=true;const key=fluoNext(),[sub,patch]=key==='DOCK'?['white','DOCK']:key.split(':');
+    if(key!=='DOCK'&&!(session.fluo&&session.fluo.white)){
+      /* first patch of the pass: store the dock reading taken at the white calibration into the session */
+      try{const d=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo',{patch:'DOCK',substrate:'white',reuse:true});session.fluo=session.fluo||{version:1};session.fluo.white=d.entry;if(d.whites)session.whites=d.whites;}
+      catch(e){if(dev)dev.fluo_dock_white_id=0;busy=false;rerenderFluo();$('fMsg').innerHTML='<span class="muted">'+T('The white reference changed: take the dock reading once, then continue.','白参考已更换：请先在停靠座上测一次，再继续。')+'</span>';return;}}
+    try{const x=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo',{patch,substrate:sub});session.fluo=session.fluo||{version:1};if(x.whites)session.whites=x.whites;
+      if(patch==='DOCK')session.fluo.white=x.entry;else{const k=sub==='black'?'black_patches':'patches';session.fluo[k]=session.fluo[k]||{};session.fluo[k][patch]=x.entry;}if(fluoFocus===key)fluoFocus=null;
+      if(patch==='P1'&&key!=='DOCK'){const c=F.fluoStripCheck(session),other=sub==='white'?'black':'white';if(c[sub]==='swapped'&&c[other]!=='swapped')fluoFocus=key;}}
+    catch(e){busy=false;if(e.code==='NOTFOUND'){session=null;location.hash='#/library';return;}$('fMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';$('fGo').disabled=false;return;}
+    busy=false;rerenderFluo();};
+  if($('fCancel'))$('fCancel').onclick=()=>{fluoFocus=null;rerenderFluo();};
+  card.querySelectorAll('[data-fredo]').forEach(el=>el.onclick=()=>{if(busy)return;fluoFocus=el.dataset.fredo;rerenderFluo();});
+}
+function rerenderFluo(){const c=$('fluoCard');if(!c)return;const t=document.createElement('div');t.innerHTML=fluoCardHtml();c.replaceWith(t.firstElementChild);bindFluo();}
+
+/* ---------- device ---------- */
+const met=(k,v)=>'<div class="met"><span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span></div>';
+function fmtUp(ms){const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return (d?d+'d ':'')+(d||h?h+'h ':'')+m+'m';}
+function viewDevice(){
+  const v=$('view');
+  v.innerHTML='<div class="wrap stack" style="gap:20px"><h1>'+T('Device','设备')+'</h1><div class="grid3">'
+   +'<section class="card stack"><h2>'+T('Network','网络')+'</h2><dl class="kv" id="dNet"></dl><div class="row"><button id="dWifi">'+T('Change Wi-Fi','更换 Wi-Fi')+'</button><button id="dForget">'+T('Forget Wi-Fi','忘记 Wi-Fi')+'</button></div></section>'
+   +'<section class="card stack"><h2>'+T('Integrations','联动')+'</h2><label class="stack" style="gap:6px"><span class="muted small">'+T('Snapmaker U1 address','Snapmaker U1 地址')+'</span><div class="row" style="flex-wrap:nowrap"><input id="iHost" style="flex:1" placeholder="192.168.1.50"><input id="iPort" type="number" min="1" max="65535" style="width:80px" aria-label="Port"><button id="iFind">'+T('Find','查找')+'</button></div></label><label class="stack" style="gap:6px"><span class="muted small">'+T('Moonraker API key (only if set on the printer)','Moonraker API key（打印机设置了才需要）')+'</span><input id="iKey" type="password"></label><label class="stack" style="gap:6px"><span class="muted small">'+T('Spoolman URL (optional)','Spoolman 地址（可选）')+'</span><input id="iSm" placeholder="http://192.168.1.20:7912"></label><div class="row"><button class="primary" id="iSave">'+T('Save','保存')+'</button><button id="iTest">'+T('Test U1','测试 U1')+'</button><span id="iMsg" class="small"></span></div></section>'
+   +'<section class="card stack"><h2>'+T('White reference','白参考')+'</h2><p style="margin:0;color:var(--text2)">'+T('Taken on the dock. Renewed before a measurement when it is older than 8 h or the LED moved more than 3 °C.','在停靠座上取。测量前若超过 8 小时或 LED 温度变化超过 3 °C，会提示重新取。')+'</p><dl class="kv" id="dWhite"></dl><div class="row"><button id="dCal">'+T('Take white reference now','立即取白参考')+'</button><span id="dCalMsg" class="small"></span></div><details><summary class="muted small" style="cursor:pointer">'+T('Other white reference','其他白参考')+'</summary><div class="row" style="margin-top:10px"><select id="wRef"><option value="dock">'+T('Dock tile (factory ρ)','停靠座白片（出厂 ρ）')+'</option><option value="strip">'+T('Strip P1 in the track','滑轨中的梯度条 P1')+'</option><option value="grey">'+T('Grey card step 1 (ρ 0.93)','灰卡第 1 阶（ρ 0.93）')+'</option></select></div></details></section>'
+   +'<section class="card stack"><h2>'+T('Health','运行状态')+'</h2><div class="metgrid" id="dHealth"></div><span class="muted small">'+T('A low LED supply during a measurement shows a warning at the top.','测量时 LED 供电偏低，页面顶部会显示提示。')+'</span></section>'
+   +'<section class="card stack"><h2>'+T('Data','数据')+'</h2><p style="margin:0;color:var(--text2)">'+T('Measurements are stored on the probe.','测量数据保存在探头里。')+'</p><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dAutoSum"><span>'+T('Auto-compute uncached filaments in library','打开耗材库时自动后台计算未缓存耗材')+'</span></label><span class="muted small">'+T('Off by default to keep browsing fast.','默认关闭以保证浏览流畅。')+'</span><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dBootAnim"><span>'+T('OLED boot animation','开机动画')+'</span></label><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dBgIgnore"><span>'+T('Ignore probe button when tab is in background','标签页在后台时不响应实体按键')+'</span></label><span class="muted small">'+T('On by default so hidden tabs do not trigger extra measurements.','默认开启，防止后台标签页误触发额外测量。')+'</span><div class="row"><button id="dExport">'+T('Export all measurements (.json)','导出全部测量（.json）')+'</button><span id="dExportMsg" class="small muted"></span></div></section>'
+   +'<section class="card stack"><h2>'+T('Print cards','打印色卡')+'</h2><p style="margin:0;color:var(--text2)">'+T('Solid swatch 3 mm (76 × 30 × 3.0 mm, single material, 0.08 mm layer & first layer).','本色块 3 mm（76 × 30 × 3.0 mm，单耗材，层高与首层 0.08 mm）。')+'</p><div class="row"><button id="dSwatch3mf">'+T('Solid swatch 3 mm (.3mf)','本色块 3 mm (.3mf)')+'</button><a href="#/cards" class="small">'+T('All cards','全部色卡')+'</a></div></section>'
+   +'<section class="card stack"><h2>'+T('About','关于')+'</h2><dl class="kv" id="dAbout"></dl><details><summary class="muted small" style="cursor:pointer">'+T('Wireless firmware update (OTA)','无线固件升级（OTA）')+'</summary><div class="stack" style="margin-top:10px"><span class="muted small">'+T('Hold the probe key for 8 s to unlock before uploading a .bin image.','上传 .bin 固件前，请先长按探头按键 8 秒解锁。')+'</span><div class="row"><input id="dOta" type="file" accept=".bin"><button id="dOtaGo">'+T('Upload & reboot','上传并重启')+'</button></div><span id="dOtaMsg" class="small"></span></div></details></section>'
+   +'</div></div>';
+  fillDevice();
+  $('iHost').value=intCfg.u1_host||'';$('iPort').value=intCfg.u1_port||80;$('iKey').value=intCfg.u1_api_key_set?'****':'';$('iSm').value=intCfg.spoolman_url||'';
+  $('iSave').onclick=async()=>{$('iMsg').textContent=T('Saving…','保存中…');try{intCfg=await post('/api/integrations',{u1_host:$('iHost').value.trim(),u1_port:+$('iPort').value||80,u1_api_key:$('iKey').value,spoolman_url:$('iSm').value.trim()});$('iMsg').innerHTML='<span class="ok">'+T('Saved.','已保存。')+'</span>';}catch(e){$('iMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('iTest').onclick=async()=>{$('iMsg').textContent=T('Testing…','测试中…');try{const r=await proxyCall(()=>api('/api/u1/channels'));u1State=r;$('iMsg').innerHTML='<span class="ok">'+T('U1 reachable · ','U1 已连接 · ')+(r.channels||[]).filter(c=>!c.empty).length+'/4 '+T('channels loaded','个通道有耗材')+'</span>';}catch(e){$('iMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('iFind').onclick=async()=>{$('iMsg').textContent=T('Searching…','搜索中…');try{const r=await proxyCall(()=>api('/api/u1/discover'));const hs=r.hosts||[];if(!hs.length){$('iMsg').textContent=T('No printer found. Enter its IP address.','未找到打印机，请手动输入 IP。');return;}$('iMsg').innerHTML=hs.map((h,i)=>'<button class="link" data-i="'+i+'">'+esc(h.name||h.ip)+' ('+esc(h.ip)+')</button>').join(' ');$('iMsg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const h=hs[+b.dataset.i];$('iHost').value=h.ip;$('iPort').value=h.port||80;});}catch(e){$('iMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('dWifi').onclick=()=>{location.hash='#/wifi';};
+  $('dForget').onclick=async()=>{if(!confirm(T('Forget the saved Wi-Fi? The probe stays reachable on its own hotspot.','忘记已保存的 Wi-Fi？探头仍可通过自己的热点访问。')))return;try{await post('/api/wifi/forget',{});await pollStatus();fillDevice();}catch(e){alert(e.message);}};
+  $('dCal').onclick=async()=>{$('dCalMsg').textContent=T('Measuring…','测量中…');const ref=$('wRef').value;try{await post('/api/cal',ref==='grey'?{ref:'grey',rho:0.93}:ref==='strip'?{ref:'strip',rho:(dev&&dev.rho_strip)||0.74}:{ref:'dock'});$('dCalMsg').innerHTML='<span class="ok">'+T('Done.','完成。')+'</span>';await pollStatus();fillDevice();}catch(e){$('dCalMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('dExport').onclick=async()=>{$('dExportMsg').textContent=T('Collecting…','收集中…');try{const list=(await api('/api/sessions')).sessions||[];const all=[];for(const s of list)all.push(await api('/api/session/'+encodeURIComponent(s.id)));download(JSON.stringify({exported_at:new Date().toISOString(),sessions:all},null,1),'kolvum-all-'+new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','-')+'.json','application/json');$('dExportMsg').textContent=all.length+T(' measurements',' 条测量');}catch(e){$('dExportMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('dAutoSum').onchange=async()=>{const cb=$('dAutoSum'),on=cb.checked;cb.disabled=true;try{const r=await post('/api/settings',{auto_summarize:on});if(dev)dev.auto_summarize=!!r.auto_summarize;}catch(e){cb.checked=!on;alert(e.message);}finally{cb.disabled=false;}};
+  $('dBootAnim').onchange=async()=>{const cb=$('dBootAnim'),on=cb.checked;cb.disabled=true;try{const r=await post('/api/settings',{boot_anim:on});if(dev)dev.boot_anim=!!r.boot_anim;}catch(e){cb.checked=!on;alert(e.message);}finally{cb.disabled=false;}};
+  $('dBgIgnore').checked=store.get('fs-bg-ignore',true)!==false;
+  $('dBgIgnore').onchange=()=>store.set('fs-bg-ignore',$('dBgIgnore').checked);
+  $('dSwatch3mf').onclick=()=>download(swatch3mfBytes(),'solid_swatch_3mm.3mf','application/octet-stream');
+  bindOtaUpload($('dOta'),$('dOtaGo'),$('dOtaMsg'));
+}
+function viewCards(){
+  $('view').innerHTML='<div class="wrap stack" style="gap:20px"><h1>'+T('Card library','色卡打印文件')+'</h1><div class="grid3">'
+   +'<section class="card stack"><h2>'+T('Solid swatch 3 mm','本色块 3 mm')+'</h2><p class="muted small" style="margin:0">'+T('76 × 30 × 3.0 mm, single filament, P1/P2 notches, 0.08 mm layer & first layer.','76 × 30 × 3.0 mm，纯耗材单色，带 P1/P2 卡位，层高与首层 0.08 mm。')+'</p><div class="row"><button class="primary" id="cSwatch3mf">'+T('Download .3mf','下载 .3mf')+'</button></div></section>'
+   +'</div></div>';
+  $('cSwatch3mf').onclick=()=>download(swatch3mfBytes(),'solid_swatch_3mm.3mf','application/octet-stream');
+}
+function fillDevice(){
+  if(!$('dNet'))return;
+  const d=dev||{};
+  if($('dAutoSum')&&!$('dAutoSum').disabled)$('dAutoSum').checked=!!d.auto_summarize;
+  if($('dBootAnim')&&!$('dBootAnim').disabled)$('dBootAnim').checked=d.boot_anim!==false;
+  $('dNet').innerHTML='<dt>'+T('Home Wi-Fi','家庭 Wi-Fi')+'</dt><dd>'+(d.wifi_connected?esc(d.sta_ssid||'')+' · '+d.rssi+' dBm':d.sta_configured?T('not connected','未连接')+(d.sta_error==='auth'?' · '+T('wrong password','密码错误'):''):T('not set','未设置'))+'</dd><dt>'+T('Address','地址')+'</dt><dd class="mono">'+(d.wifi_connected?esc((d.mdns_host?d.mdns_host+'.local · ':'')+d.sta_ip):'—')+'</dd><dt>'+T('Setup hotspot','配网热点')+'</dt><dd>'+esc(d.ap_ip||'192.168.4.1')+'</dd>';
+  const ws=whiteState();
+  $('dWhite').innerHTML='<dt>'+T('Last taken','上次')+'</dt><dd>'+(ws==='missing'?T('none or expired','无或已过期'):ws==='unknown'?'…':ago(d.white_age_s))+'</dd><dt>ρ</dt><dd class="mono">'+dnum(d.rho,3)+' · '+esc(d.white_ref||'')+'</dd>'+(d.fluo?'<dt>'+T('Red + UV','红光 + UV')+'</dt><dd>'+(d.fluo_dock_white_id&&d.fluo_dock_white_id===d.white_id&&ws!=='missing'?T('taken with this white','已随本次校白测好'):T('not taken (next fluorescence pass asks for the dock)','未测（下次荧光测量会先要求停靠座）'))+'</dd>':'');
+  $('dHealth').innerHTML=met(T('LED supply','LED 电源'),d.supply_sense?dnum(d.supply_v,2)+' V':'–')+met(T('5V supply','5V 电源'),d.supply_5v_sense?dnum(d.supply_5v,2)+' V':'–')+((pl=>pl&&pl.v5_min!=null?met(T('5V with LEDs','点灯时 5V'),dnum(pl.v5_min,2)+' V'+(pl.v5_idle!=null?' (−'+dnum(pl.v5_idle-pl.v5_min,2)+')':'')):'')(d.power&&d.power.last))+((pl=>pl&&pl.v10_min!=null?met(T('LED supply with LEDs','点灯时 LED 电源'),dnum(pl.v10_min,2)+' V'):'')(d.power&&d.power.last))+met(T('LED temp','LED 温度'),d.ntc?dnum(d.led_temp_c)+' °C':'–')+met(T('Chip temp','芯片温度'),dnum(d.chip_temp_c,0)+' °C')+met(T('Uptime','运行时间'),fmtUp(d.uptime_ms||0))+met(T('Free memory','剩余内存'),d.free_heap?Math.round(d.free_heap/1024)+' kB':'–')+met(T('Storage free','存储剩余'),d.littlefs_free?Math.round(d.littlefs_free/1024)+' kB':'–');
+  $('dAbout').innerHTML='<dt>'+T('Firmware','固件版本')+'</dt><dd class="mono">'+esc(d.fw||'–')+'</dd><dt>'+T('Sensor','传感器')+'</dt><dd>'+esc(d.sensor||'–')+'</dd><dt>'+T('Colour model','颜色模型')+'</dt><dd class="mono">'+esc(F?F.RECONSTRUCTION_INFO.version:'–')+'</dd><dt>'+T('Language','语言')+'</dt><dd>'+(lang==='zh'?'中文':'English')+'</dd>';
+}
+
+/* ---------- Wi-Fi setup ---------- */
+function viewWifi(){
+  const v=$('view'),host=(dev&&dev.mdns_host)||'kolvum-xxxx';
+  v.innerHTML='<div class="wrap" style="max-width:560px"><div class="stack" style="gap:16px"><h1>'+T('Connect the probe to your Wi-Fi','把探头连到你的 Wi-Fi')+'</h1><p style="margin:0;color:var(--text2)">'+T('Then measure from your computer. 2.4 GHz networks only.','连上后就能在电脑上测量。仅支持 2.4 GHz 网络。')+'</p>'
+   +'<div class="row"><button id="wScan">'+T('Scan again','重新扫描')+'</button><span id="wScanMsg" class="small muted"></span></div><div class="wlist" id="wList"></div>'
+   +'<label class="stack" style="gap:6px"><span style="font-weight:600">'+T('Network','网络名称')+'</span><input id="wSsid" autocomplete="off"></label><label class="stack" style="gap:6px"><span style="font-weight:600">'+T('Password','密码')+'</span><input id="wPass" type="password" autocomplete="current-password"></label>'
+   +'<button class="primary big" id="wJoin">'+T('Connect','连接')+'</button><div id="wMsg"></div>'
+   +'<div class="card stack" style="padding:14px 16px"><b>'+T('After it connects','连接成功后')+'</b><span class="small" style="color:var(--text2)">'+T('Your phone leaves the setup hotspot. On your computer open ','手机会离开配网热点。在电脑上打开 ')+'<b class="mono">'+esc(host)+'.local</b>'+T(' — the address also shows on the probe\'s screen.','——探头屏幕上也会显示这个地址。')+'</span></div>'
+   +'<button class="link" id="wSkip" style="align-self:center">'+T('Skip — use the hotspot directly','跳过——直接用热点')+'</button></div></div>';
+  if(dev&&dev.sta_ssid)$('wSsid').value=dev.sta_ssid;
+  const scan=async()=>{$('wScan').disabled=true;$('wScanMsg').textContent=T('Scanning…','扫描中…');
+    try{const r=await api('/api/wifi/scan'),nets=r.networks||[];$('wScanMsg').textContent=nets.length?'':T('No networks found.','没有找到网络。');
+      $('wList').innerHTML=nets.map(n=>'<button type="button" class="wnet" data-ssid="'+esc(n.ssid)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg><span style="flex:1">'+esc(n.ssid)+(n.open?'':' 🔒')+'</span><span class="muted small">'+(n.rssi>-60?T('strong','强'):n.rssi>-72?T('good','良好'):T('weak','弱'))+'</span></button>').join('');
+      $('wList').querySelectorAll('.wnet').forEach(b=>b.onclick=()=>{$('wList').querySelectorAll('.wnet').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('wSsid').value=b.dataset.ssid;$('wPass').focus();});
+    }catch(e){$('wScanMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}finally{$('wScan').disabled=false;}};
+  $('wScan').onclick=scan;scan();
+  $('wSkip').onclick=()=>{wifiDismissed=true;store.set('fs-wifi-skip',true);location.hash='#/measure';};
+  $('wJoin').onclick=async()=>{const ssid=$('wSsid').value.trim(),password=$('wPass').value;
+    if(!ssid){$('wMsg').innerHTML='<span class="bad">'+T('Choose or type a network first.','请先选择或输入网络名称。')+'</span>';return;}
+    $('wJoin').disabled=true;$('wMsg').innerHTML='<span class="muted">'+T('Connecting to ','正在连接 ')+esc(ssid)+'…</span>';
+    try{await post('/api/wifi/connect',{ssid,password});
+      for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,1200));await pollStatus();
+        if(dev&&dev.sta_error==='auth'){$('wMsg').innerHTML='<span class="bad">'+T('Wrong Wi-Fi password.','Wi-Fi 密码错误。')+'</span>';return;}
+        if(dev&&dev.wifi_connected&&dev.sta_ip&&dev.sta_ip!=='0.0.0.0'){$('wMsg').innerHTML='<div class="note info">'+T('Connected. On your computer open ','已连接。在电脑上打开 ')+'<a class="mono" href="http://'+esc(dev.sta_ip)+'/">http://'+esc(dev.sta_ip)+'/</a>'+(dev.mdns_host?' '+T('or','或')+' <span class="mono">'+esc(dev.mdns_host)+'.local</span>':'')+'</div>';return;}}
+      $('wMsg').innerHTML='<span class="warn">'+T('Still connecting — check the password and that it is a 2.4 GHz network.','仍在连接——请检查密码，并确认是 2.4 GHz 网络。')+'</span>';
+    }catch(e){$('wMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}finally{$('wJoin').disabled=false;}};
+}
+
+/* ---------- OTA & session helpers ---------- */
+const isMaker=id=>String(id||'').startsWith('maker-');
+async function uploadOtaFirmware(f,onProgress){
+  if(onProgress)onProgress(10);
+  const res=await probeBackendOta(f);
+  if(onProgress)onProgress(100);
+  return res;
+}
+function bindOtaUpload(fileEl,btnEl,msgEl){
+  if(!fileEl||!btnEl||!msgEl)return;
+  btnEl.onclick=async()=>{
+    const f=fileEl.files&&fileEl.files[0];
+    if(!f){msgEl.innerHTML='<span class="bad">'+T('Choose a .bin file first.','请先选择 .bin 文件。')+'</span>';return;}
+    if(!confirm(T('Upload '+f.name+' ('+Math.round(f.size/1024)+' kB) and reboot?','上传 '+f.name+'（'+Math.round(f.size/1024)+' kB）并重启？')))return;
+    btnEl.disabled=true;
+    msgEl.textContent=T('Uploading…','正在上传…');
+    try{
+      await uploadOtaFirmware(f,pct=>{msgEl.textContent=T('Uploading… ','正在上传… ')+pct+' %';});
+      msgEl.innerHTML='<span style="color:#7FE0D5">'+T('Uploaded, rebooting…','已上传，正在重启…')+'</span>';
+      setTimeout(()=>pollStatus().then(()=>fillDevice()),6000);
+    }catch(e){
+      msgEl.innerHTML='<span style="color:#FF9A90">'+esc(e.message)+'</span>';
+    }finally{
+      btnEl.disabled=false;
+    }
+  };
+}
+
+/* ---------- start ---------- */
+const kvLoader=$('kv-loader'),kvSlowTimer=window.kvSlow;
+let kvFirst=true;try{kvFirst=!sessionStorage.getItem('kv-seen');}catch{}
+$('langToggle').onclick=()=>{lang=lang==='en'?'zh':'en';store.set('lbox-lang',lang);try{localStorage.setItem('lbox-lang',lang)}catch{}document.documentElement.lang=lang==='zh'?'zh-CN':'en';go();};
+document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+if($('probeHostIn')){$('probeHostIn').value=getProbeHost();$('probeTr').onchange=()=>{store.set('fs-probe-transport',$('probeTr').value);applyTransportUi();};$('probePortRefresh').onclick=()=>listProbePorts();$('probeHostBtn').onclick=()=>{store.set('fs-probe-transport',$('probeTr').value);if($('probeTr').value==='usb')store.set('fs-probe-port',$('probePortIn').value);else setProbeHost($('probeHostIn').value);__qLoadedFor=null;F=null;pollStatus().then(()=>go());};$('probeToWifi').onclick=()=>{const ip=$('probeToWifi').dataset.ip;if(!ip)return;setProbeHost('http://'+ip);$('probeHostIn').value='http://'+ip;store.set('fs-probe-transport','wifi');applyTransportUi();__qLoadedFor=null;F=null;pollStatus().then(()=>go());};applyTransportUi();$('probeHostIn').onkeydown=e=>{if(e.key==='Enter')$('probeHostBtn').click();};}
+async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=(r.view==='measure'&&session)||(r.view==='result'&&$('fGo'))?700:3000;setTimeout(statusLoop,wait);}
+__WS__.ensurePort().then(async()=>{
+  await pollStatus();
+  await loadIntegrations();
+  if(dev&&!dev.wifi_connected&&!dev.sta_configured&&!wifiDismissed&&!location.hash)location.hash='#/wifi';
+  else if(!location.hash)location.hash='#/library';
+  await go().catch(showError);
+  if(kvLoader){
+    if(kvFirst){const wait=Math.max(0,2400-performance.now());if(wait>0)await new Promise(r=>setTimeout(r,wait));try{sessionStorage.setItem('kv-seen','1');}catch{}}
+    clearTimeout(kvSlowTimer);
+    kvLoader.classList.add('fade');setTimeout(()=>kvLoader.remove(),200);
+  }
+  setTimeout(statusLoop,1500);
+}).catch(e=>showError(e));
+</script></body></html>
