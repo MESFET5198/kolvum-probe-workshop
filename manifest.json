@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "kolvum.probe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
     "zh-CN": "Kolvum 探头联动",
     "en-US": "Kolvum Probe"

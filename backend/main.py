@@ -23,32 +23,41 @@ MAX_FIRMWARE_BYTES = 4 * 1024 * 1024   # the probe's app partition is 3 MB
 ESP_IMAGE_MAGIC = 0xE9
 
 
-def _is_local_ip(addr: str) -> bool:
+def _is_lan_ip(addr: str) -> bool:
     ip = ipaddress.ip_address(addr.split("%", 1)[0])
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
-    return ip.is_private or ip.is_link_local or ip.is_loopback
+    if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_reserved:
+        return False
+    return ip.is_private
 
 
-def _check_local_host(host: str) -> None:
-    """The probe lives on the local network: refuse public addresses so the backend cannot be used to reach the
-    internet. Host names (e.g. kolvum-xxxx.local) must resolve to local addresses only."""
+def _resolve_lan_ip(host: str) -> str:
+    """Allow only private LAN IPs or .local mDNS hostnames that resolve strictly to private LAN IPs.
+    Returns the validated IP address string so callers can connect without DNS-rebinding TOCTOU."""
+    lower = host.rstrip(".").lower()
+    if lower == "localhost" or lower.endswith(".localhost"):
+        raise TaskFailure("invalid-host", "Loopback and localhost addresses are not allowed.")
     try:
-        if _is_local_ip(host):
-            return
-        raise TaskFailure("invalid-host", "The probe address must be on your local network.")
+        if _is_lan_ip(host):
+            return str(ipaddress.ip_address(host.split("%", 1)[0]))
+        raise TaskFailure("invalid-host", "The probe address must be a private LAN IP or .local host.")
     except ValueError:
         pass
+    if not lower.endswith(".local"):
+        raise TaskFailure("invalid-host", "Only private LAN IPs or .local probe hostnames are allowed.")
     try:
         infos = socket.getaddrinfo(host, None)
     except OSError as exc:
         raise TaskFailure("probe-unreachable", f"Cannot resolve {host}.") from exc
-    addrs = {info[4][0] for info in infos}
-    if not addrs or not all(_is_local_ip(a) for a in addrs):
-        raise TaskFailure("invalid-host", "The probe address must be on your local network.")
+    addrs = [info[4][0] for info in infos]
+    if not addrs or not all(_is_lan_ip(a) for a in addrs):
+        raise TaskFailure("invalid-host", "The probe address must resolve to a private LAN IP.")
+    return addrs[0].split("%", 1)[0]
 
 
-def _normalize_base_url(raw: object) -> str:
+def _normalize_target(raw: object) -> tuple[str, str, str]:
+    """Return (connect_base_url, host_header, display_base_url) for a validated LAN probe."""
     text = str(raw or "").strip().rstrip("/")
     if not text:
         raise TaskFailure("invalid-host", "Probe address is required.")
@@ -63,9 +72,16 @@ def _normalize_base_url(raw: object) -> str:
         port = parsed.port
     except ValueError as exc:
         raise TaskFailure("invalid-host", "Invalid port in the probe address.") from exc
-    _check_local_host(parsed.hostname)
-    host = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
-    return f"{parsed.scheme}://{host}" + (f":{port}" if port else "")
+    resolved_ip = _resolve_lan_ip(parsed.hostname)
+    orig_host = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+    host_header = f"{orig_host}:{port}" if port else orig_host
+    display_base = f"{parsed.scheme}://{host_header}"
+    if parsed.scheme == "http":
+        conn_host = f"[{resolved_ip}]" if ":" in resolved_ip else resolved_ip
+        connect_base = f"http://{conn_host}" + (f":{port}" if port else "")
+    else:
+        connect_base = display_base
+    return connect_base, host_header, display_base
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -95,7 +111,7 @@ def _timeout(raw: object, default: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, value))
 
 
-_ALLOWED_CORE_PATHS = frozenset({"/fit.js", "/reconstruction.js", "/reconstruction.json"})
+_ALLOWED_CORE_PATHS = frozenset({"/reconstruction.json"})
 
 
 def _normalize_path(raw: object) -> str:
@@ -209,12 +225,22 @@ def probe_ports(task: TaskContext) -> None:
     _respond(task, 200, json.dumps({"ports": ports}).encode("utf-8"))
 
 
+def _check_serial_port(name: str) -> None:
+    try:
+        from serial.tools import list_ports
+    except ImportError as exc:
+        raise TaskFailure("usb-unsupported", "pyserial is not installed in the module environment.") from exc
+    if name not in {p.device for p in list_ports.comports()}:
+        raise TaskFailure("invalid-port", f"Serial port {name} is not currently connected.")
+
+
 @backend.operation("probe.usb")
 def probe_usb(task: TaskContext) -> None:
     global _usb_seq
     name = str(task.params.get("port") or "").strip()
     if not name:
         raise TaskFailure("invalid-port", "Choose the probe's USB port.")
+    _check_serial_port(name)
     method = str(task.params.get("method") or "GET").upper()
     if method not in ("GET", "POST", "DELETE"):
         raise TaskFailure("invalid-method", "HTTP method must be GET, POST, or DELETE.")
@@ -250,17 +276,17 @@ def probe_usb(task: TaskContext) -> None:
 
 @backend.operation("probe.http")
 def probe_http(task: TaskContext) -> None:
-    base_url = _normalize_base_url(task.params.get("host"))
+    connect_base, host_header, base_url = _normalize_target(task.params.get("host"))
     method = str(task.params.get("method") or "GET").upper()
     if method not in ("GET", "POST", "DELETE"):
         raise TaskFailure("invalid-method", "HTTP method must be GET, POST, or DELETE.")
     path = _normalize_path(task.params.get("path"))
-    url = base_url + path
+    url = connect_base + path
     body = task.params.get("body")
     timeout = _timeout(task.params.get("timeout"), 30.0, 2.0, 60.0)
 
     data: bytes | None = None
-    headers = {"Accept": "application/json"}
+    headers = {"Accept": "application/json", "Host": host_header}
     if body is not None:
         if isinstance(body, str):
             data = body.encode("utf-8")
@@ -290,7 +316,7 @@ def probe_http(task: TaskContext) -> None:
 
 @backend.operation("probe.ota")
 def probe_ota(task: TaskContext) -> None:
-    base_url = _normalize_base_url(task.params.get("host"))
+    connect_base, host_header, base_url = _normalize_target(task.params.get("host"))
     raw_b64 = str(task.params.get("firmware_b64") or "").strip()
     if not raw_b64:
         raise TaskFailure("invalid-firmware", "Firmware binary is empty.")
@@ -317,9 +343,10 @@ def probe_ota(task: TaskContext) -> None:
 
     task.progress(0, 1, f"OTA {filename} ({len(fw_bytes)} B)")
     req = urllib.request.Request(
-        base_url + "/api/ota",
+        connect_base + "/api/ota",
         data=body,
         headers={
+            "Host": host_header,
             "Content-Type": f"multipart/form-data; boundary={boundary}",
             "Accept": "application/json",
         },

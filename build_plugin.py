@@ -5,7 +5,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-OUT_PKG = ROOT / "kolvum.probe-1.0.0.lumina-workshop"
+OUT_PKG = ROOT / "kolvum.probe-1.0.1.lumina-workshop"
+FIXED_ZIP_TIME = (2026, 12, 10, 0, 0, 0)
 
 
 def build_package() -> None:
@@ -30,7 +31,10 @@ def build_package() -> None:
 
     with zipfile.ZipFile(OUT_PKG, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for rel in files:
-            zf.write(ROOT / rel, rel)
+            zi = zipfile.ZipInfo(rel, date_time=FIXED_ZIP_TIME)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            zf.writestr(zi, (ROOT / rel).read_bytes())
     print(f"Built {OUT_PKG} ({OUT_PKG.stat().st_size} bytes)")
 
 
