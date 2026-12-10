@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
+import socket
 import threading
 import time
 import urllib.error
@@ -16,6 +18,36 @@ from lumina_workshop_backend import Backend, TaskContext, TaskFailure
 backend = Backend()
 
 
+MAX_RESPONSE_BYTES = 2 * 1024 * 1024   # largest probe answer is a few hundred kB
+MAX_FIRMWARE_BYTES = 4 * 1024 * 1024   # the probe's app partition is 3 MB
+ESP_IMAGE_MAGIC = 0xE9
+
+
+def _is_local_ip(addr: str) -> bool:
+    ip = ipaddress.ip_address(addr.split("%", 1)[0])
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.is_private or ip.is_link_local or ip.is_loopback
+
+
+def _check_local_host(host: str) -> None:
+    """The probe lives on the local network: refuse public addresses so the backend cannot be used to reach the
+    internet. Host names (e.g. kolvum-xxxx.local) must resolve to local addresses only."""
+    try:
+        if _is_local_ip(host):
+            return
+        raise TaskFailure("invalid-host", "The probe address must be on your local network.")
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError as exc:
+        raise TaskFailure("probe-unreachable", f"Cannot resolve {host}.") from exc
+    addrs = {info[4][0] for info in infos}
+    if not addrs or not all(_is_local_ip(a) for a in addrs):
+        raise TaskFailure("invalid-host", "The probe address must be on your local network.")
+
+
 def _normalize_base_url(raw: object) -> str:
     text = str(raw or "").strip().rstrip("/")
     if not text:
@@ -23,9 +55,44 @@ def _normalize_base_url(raw: object) -> str:
     if "://" not in text:
         text = "http://" + text
     parsed = urllib.parse.urlsplit(text)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
         raise TaskFailure("invalid-host", "Probe address must be a valid HTTP host or IP.")
-    return f"{parsed.scheme}://{parsed.netloc}"
+    if parsed.path or parsed.query or parsed.fragment:
+        raise TaskFailure("invalid-host", "Enter only the probe's address, without a path.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise TaskFailure("invalid-host", "Invalid port in the probe address.") from exc
+    _check_local_host(parsed.hostname)
+    host = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+    return f"{parsed.scheme}://{host}" + (f":{port}" if port else "")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # never follow a redirect off the probe
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _urlopen(req: urllib.request.Request, timeout: float) -> Any:
+    return _OPENER.open(req, timeout=timeout)
+
+
+def _read_capped(resp: Any) -> bytes:
+    data = resp.read(MAX_RESPONSE_BYTES + 1)
+    if len(data) > MAX_RESPONSE_BYTES:
+        raise TaskFailure("response-too-large", "The probe's answer is larger than expected.")
+    return data
+
+
+def _timeout(raw: object, default: float, lo: float, hi: float) -> float:
+    try:
+        value = float(raw) if raw is not None else default
+    except (TypeError, ValueError):
+        value = default
+    return max(lo, min(hi, value))
 
 
 _ALLOWED_CORE_PATHS = frozenset({"/fit.js", "/reconstruction.js", "/reconstruction.json"})
@@ -33,8 +100,10 @@ _ALLOWED_CORE_PATHS = frozenset({"/fit.js", "/reconstruction.js", "/reconstructi
 
 def _normalize_path(raw: object) -> str:
     path = str(raw or "/api/status").strip()
-    if any(ch.isspace() for ch in path):
+    if any(ch.isspace() or ord(ch) < 0x20 for ch in path):
         raise TaskFailure("invalid-path", "Probe paths must be URL-encoded.")
+    if ".." in path or "\\" in path or "#" in path or "@" in path or path.startswith("//"):
+        raise TaskFailure("invalid-path", "Invalid probe path.")
     if not (path.startswith("/api/") or path in _ALLOWED_CORE_PATHS):
         raise TaskFailure("invalid-path", "Only /api/* and probe measurement core paths are allowed.")
     return path
@@ -152,7 +221,7 @@ def probe_usb(task: TaskContext) -> None:
     path = _normalize_path(task.params.get("path"))
     body = task.params.get("body")
     data = b"" if body is None else (body.encode("utf-8") if isinstance(body, str) else json.dumps(body, ensure_ascii=False).encode("utf-8"))
-    timeout = max(2.0, min(120.0, float(task.params.get("timeout") or 60.0)))
+    timeout = _timeout(task.params.get("timeout"), 60.0, 2.0, 120.0)
     task.progress(0, 1, f"USB {method} {path}")
     with _usb_lock:
         # One retry: the first request after opening can meet a probe that is still booting, and a log line from
@@ -188,8 +257,7 @@ def probe_http(task: TaskContext) -> None:
     path = _normalize_path(task.params.get("path"))
     url = base_url + path
     body = task.params.get("body")
-    timeout = float(task.params.get("timeout") or 30.0)
-    timeout = max(2.0, min(60.0, timeout))
+    timeout = _timeout(task.params.get("timeout"), 30.0, 2.0, 60.0)
 
     data: bytes | None = None
     headers = {"Accept": "application/json"}
@@ -205,12 +273,12 @@ def probe_http(task: TaskContext) -> None:
     status_code = 200
     raw_resp = b""
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _urlopen(req, timeout=timeout) as resp:
             status_code = getattr(resp, "status", 200)
-            raw_resp = resp.read()
+            raw_resp = _read_capped(resp)
     except urllib.error.HTTPError as exc:
         status_code = exc.code
-        raw_resp = exc.read()
+        raw_resp = _read_capped(exc)
     except urllib.error.URLError as exc:
         raise TaskFailure("probe-unreachable", f"Cannot reach probe at {base_url}: {exc.reason}") from exc
     except TimeoutError as exc:
@@ -232,8 +300,12 @@ def probe_ota(task: TaskContext) -> None:
         raise TaskFailure("invalid-firmware", f"Invalid firmware encoding: {exc}") from exc
     if not fw_bytes:
         raise TaskFailure("invalid-firmware", "Firmware binary is empty.")
+    if len(fw_bytes) > MAX_FIRMWARE_BYTES:
+        raise TaskFailure("invalid-firmware", "Firmware file is too large for the probe.")
+    if fw_bytes[0] != ESP_IMAGE_MAGIC:
+        raise TaskFailure("invalid-firmware", "This is not a probe firmware image (.bin).")
 
-    filename = str(task.params.get("filename") or "firmware.bin").replace('"', "").replace("\r", "").replace("\n", "")
+    filename = "".join(ch for ch in str(task.params.get("filename") or "firmware.bin") if ch.isprintable() and ch not in '"\\/')[:64]
     if not filename:
         filename = "firmware.bin"
     boundary = "----KolvumOta" + uuid.uuid4().hex
@@ -256,12 +328,12 @@ def probe_ota(task: TaskContext) -> None:
     status_code = 200
     raw_resp = b""
     try:
-        with urllib.request.urlopen(req, timeout=60.0) as resp:
+        with _urlopen(req, timeout=60.0) as resp:
             status_code = getattr(resp, "status", 200)
-            raw_resp = resp.read()
+            raw_resp = _read_capped(resp)
     except urllib.error.HTTPError as exc:
         status_code = exc.code
-        raw_resp = exc.read()
+        raw_resp = _read_capped(exc)
     except urllib.error.URLError as exc:
         raise TaskFailure("probe-unreachable", f"Cannot reach probe at {base_url}: {exc.reason}") from exc
     except TimeoutError as exc:

@@ -111,7 +111,7 @@ def test_probe_ota_multipart_and_status_passthrough(monkeypatch):
             self.status = status
             self._body = body
 
-        def read(self):
+        def read(self, n=-1):
             return self._body
 
         def __enter__(self):
@@ -128,7 +128,7 @@ def test_probe_ota_multipart_and_status_passthrough(monkeypatch):
         seen["timeout"] = timeout
         return FakeResp(200, b'{"ok":true,"rebooting":true}')
 
-    monkeypatch.setattr(main.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(main, "_urlopen", fake_urlopen)
     fw = b"\xe9\x00\x01\x02FIRMWARE"
     t = Task(host="192.168.1.76", filename="firmware.bin", firmware_b64=base64.b64encode(fw).decode("ascii"))
     main.probe_ota(t)
@@ -143,10 +143,47 @@ def test_probe_ota_multipart_and_status_passthrough(monkeypatch):
         raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
 
     class FakeErr(urllib.error.HTTPError):
-        def read(self):
+        def read(self, n=-1):
             return b'{"ok":false,"error":"maker-not-armed"}'
 
-    monkeypatch.setattr(main.urllib.request, "urlopen", lambda req, timeout=0: (_ for _ in ()).throw(FakeErr(req.full_url, 403, "Forbidden", {}, None)))
+    monkeypatch.setattr(main, "_urlopen", lambda req, timeout=0: (_ for _ in ()).throw(FakeErr(req.full_url, 403, "Forbidden", {}, None)))
     t2 = Task(host="http://192.168.1.76", filename="firmware.bin", firmware_b64=base64.b64encode(fw).decode("ascii"))
     main.probe_ota(t2)
     assert t2.outputs["response"] == {"status": 403, "body": {"ok": False, "error": "maker-not-armed"}}
+
+
+def test_probe_address_must_be_local():
+    for ok in ("192.168.1.76", "http://10.0.0.5:8080", "172.16.3.4", "127.0.0.1", "169.254.1.2", "[fe80::1]"):
+        assert main._normalize_base_url(ok).startswith("http")
+    for bad in ("8.8.8.8", "http://1.1.1.1/", "https://93.184.216.34", "http://user:pw@192.168.1.2",
+                "http://192.168.1.2/api", "ftp://192.168.1.2"):
+        with pytest.raises(main.TaskFailure):
+            main._normalize_base_url(bad)
+
+
+def test_probe_path_rejects_traversal():
+    for bad in ("/api/../index.html", "/api/x#y", "//evil/api/", "/api/\\x", "/api/a@b", "/api/\x01"):
+        with pytest.raises(main.TaskFailure):
+            main._normalize_path(bad)
+
+
+def test_ota_rejects_non_firmware_and_oversize(monkeypatch):
+    monkeypatch.setattr(main, "_urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not upload")))
+    for fw in (b"PK\x03\x04notfirmware", b"\xe9" + b"\0" * main.MAX_FIRMWARE_BYTES):
+        t = Task(host="192.168.1.76", filename="x.bin", firmware_b64=base64.b64encode(fw).decode("ascii"))
+        with pytest.raises(main.TaskFailure):
+            main.probe_ota(t)
+
+
+def test_redirects_are_not_followed():
+    import io
+    handler = main._NoRedirect()
+    req = urllib.request.Request("http://192.168.1.76/api/status")
+    assert handler.redirect_request(req, io.BytesIO(), 302, "Found", {}, "http://8.8.8.8/") is None
+
+
+def test_response_size_is_capped():
+    import io
+    big = io.BytesIO(b"x" * (main.MAX_RESPONSE_BYTES + 10))
+    with pytest.raises(main.TaskFailure):
+        main._read_capped(big)
